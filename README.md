@@ -11,433 +11,433 @@
 ![Quality Gate](https://img.shields.io/badge/Quality%20Gate-Passed-brightgreen)
 ![Security](https://img.shields.io/badge/Security-A-brightgreen)
 
-GarageHub é um MVP de back-end para gestão de oficinas mecânicas, desenvolvido como parte do Tech Challenge da Pós Tech em Software Architecture da FIAP.
+GarageHub is a back-end MVP for auto repair shop management, developed as part of the Tech Challenge of FIAP's Pós Tech (postgraduate program) in Software Architecture.
 
-O sistema foi criado para centralizar e organizar processos que normalmente poderiam depender de anotações manuais ou planilhas, como cadastro de clientes e veículos, controle de peças e insumos, elaboração de orçamentos e acompanhamento da execução dos serviços.
+The system was created to centralize and organize processes that would otherwise rely on handwritten notes or spreadsheets, such as registering customers and vehicles, managing parts and supplies, preparing quotes and tracking the execution of services.
 
-O objetivo principal do projeto é oferecer uma base estruturada para o gerenciamento do fluxo de atendimento da oficina, desde a identificação do cliente e do veículo até a aprovação do orçamento, geração da ordem de serviço, execução dos serviços e entrega do veículo.
+The main goal of the project is to provide a structured foundation for managing the shop's service flow, from identifying the customer and the vehicle to approving the quote, generating the service order, executing the services and delivering the vehicle.
 
-> ⚠️**Projeto exclusivamente acadêmico**⚠️
+> ⚠️**Academic project only**⚠️
 >
-> As credenciais e senhas presentes neste repositório foram disponibilizadas exclusivamente para facilitar a execução e avaliação deste projeto acadêmico.
+> The credentials and passwords in this repository are provided solely to make it easier to run and evaluate this academic project.
 >
-> Em um ambiente de produção, informações sensíveis **não devem ser armazenadas ou expostas diretamente no código-fonte ou no repositório**. Credenciais, senhas, chaves e outros secrets devem ser armazenados de forma segura, utilizando variáveis de ambiente ou serviços apropriados de gerenciamento de secrets.
+> In a production environment, sensitive information **must not be stored or exposed directly in the source code or in the repository**. Credentials, passwords, keys and other secrets must be stored securely, using environment variables or appropriate secret management services.
 
-## 📑Sumário
+## 📑Table of contents
 
-- [Como executar o projeto](#-como-executar-o-projeto)
-- [Autenticação e acesso à API](#-autenticação-e-acesso-à-api)
-- [Funcionalidades e fluxos de negócio](#-funcionalidades-e-fluxos-de-negócio)
-- [Notificações por e-mail (Mailpit)](#-notificações-por-e-mail-mailpit)
-- [Arquitetura e Domain-Driven Design](#️-arquitetura-e-domain-driven-design)
-- [Estrutura do projeto](#-estrutura-do-projeto)
-- [Banco de dados e persistência](#️-banco-de-dados-e-persistência)
-- [Tecnologias utilizadas](#️-tecnologias-utilizadas)
-- [API REST e documentação](#-api-rest-e-documentação)
-- [Segurança e validações](#️-segurança-e-validações)
+- [How to run the project](#-how-to-run-the-project)
+- [Authentication and API access](#-authentication-and-api-access)
+- [Features and business flows](#-features-and-business-flows)
+- [Email notifications (Mailpit)](#-email-notifications-mailpit)
+- [Architecture and Domain-Driven Design](#️-architecture-and-domain-driven-design)
+- [Project structure](#-project-structure)
+- [Database and persistence](#️-database-and-persistence)
+- [Technologies used](#️-technologies-used)
+- [REST API and documentation](#-rest-api-and-documentation)
+- [Security and validation](#️-security-and-validation)
 - [Docker](#-docker)
-- [Arquitetura da infraestrutura](#-arquitetura-da-infraestrutura)
-- [Infraestrutura com Terraform](#-infraestrutura-com-terraform)
+- [Infrastructure architecture](#-infrastructure-architecture)
+- [Infrastructure with Terraform](#-infrastructure-with-terraform)
 - [Kubernetes](#-kubernetes)
-- [Escalabilidade automática (HPA)](#-escalabilidade-automática-hpa)
-- [Testes e cobertura](#-testes-e-cobertura)
-- [Qualidade de código e SonarQube](#-qualidade-de-código-e-sonarqube)
-- [CI/CD com GitHub Actions](#-cicd-com-github-actions)
-- [Solução de problemas](#-solução-de-problemas)
-- [Decisões técnicas, premissas e limitações do MVP](#-decisões-técnicas-premissas-e-limitações-do-mvp)
-- [Autora](#-autora)
+- [Autoscaling (HPA)](#-autoscaling-hpa)
+- [Tests and coverage](#-tests-and-coverage)
+- [Code quality and SonarQube](#-code-quality-and-sonarqube)
+- [CI/CD with GitHub Actions](#-cicd-with-github-actions)
+- [Troubleshooting](#-troubleshooting)
+- [Technical decisions, assumptions and MVP limitations](#-technical-decisions-assumptions-and-mvp-limitations)
+- [Author](#-author)
 
-## Principais funcionalidades
+## Main features
 
-- Cadastro e gerenciamento de clientes
-- Cadastro e gerenciamento de veículos
-- Cadastro e gerenciamento de serviços
-- Cadastro de peças e insumos
-- Controle de estoque
-- Criação e gerenciamento de orçamentos
-- Inclusão de serviços, peças e insumos no orçamento
-- Aprovação, rejeição, cancelamento e expiração de orçamentos
-- Geração automática da Ordem de Serviço após a aprovação do orçamento
-- Abertura direta da Ordem de Serviço informando cliente, veículo, serviços e peças
-- Controle do status dos serviços executados
-- Atualização automática do status da Ordem de Serviço
-- Consulta do andamento da Ordem de Serviço
-- Monitoramento do tempo médio de execução dos serviços
-- Autenticação administrativa utilizando JWT
-- Validação de CPF, CNPJ e placa de veículos
-- Documentação REST por meio de Swagger/OpenAPI
-- Testes unitários e de integração
-- Análise estática de código e segurança com SonarQube Cloud
-- Health checks de liveness e readiness
-- Execução em Kubernetes com escalabilidade automática (HPA)
-- Infraestrutura local provisionada com Terraform
-- Pipeline de CI/CD com publicação da imagem e deploy automatizado
+- Customer registration and management
+- Vehicle registration and management
+- Service registration and management
+- Registration of parts and supplies
+- Inventory control
+- Quote creation and management
+- Adding services, parts and supplies to the quote
+- Quote approval, rejection, cancellation and expiration
+- Automatic generation of the Service Order after the quote is approved
+- Direct opening of a Service Order by providing the customer, vehicle, services and parts
+- Status tracking of the services performed
+- Automatic update of the Service Order status
+- Service Order progress lookup
+- Monitoring of the average service execution time
+- Administrative authentication using JWT
+- Validation of CPF, CNPJ and vehicle license plates
+- REST documentation via Swagger/OpenAPI
+- Unit and integration tests
+- Static code and security analysis with SonarQube Cloud
+- Liveness and readiness health checks
+- Running on Kubernetes with autoscaling (HPA)
+- Local infrastructure provisioned with Terraform
+- CI/CD pipeline with image publishing and automated deployment
 
-## Objetivos técnicos
+## Technical goals
 
-Além das funcionalidades de negócio, o projeto busca aplicar conceitos e práticas relacionados a:
+Beyond the business features, the project aims to apply concepts and practices related to:
 
 - Domain-Driven Design (DDD)
 - Clean Architecture
-- Separação de responsabilidades
-- Regras de domínio centralizadas
-- APIs RESTful
-- Persistência utilizando PostgreSQL e Dapper
-- Autenticação e autorização
-- Testes automatizados
-- Conteinerização com Docker
-- Integração contínua com GitHub Actions
-- Qualidade e segurança de código
+- Separation of concerns
+- Centralized domain rules
+- RESTful APIs
+- Persistence using PostgreSQL and Dapper
+- Authentication and authorization
+- Automated testing
+- Containerization with Docker
+- Continuous integration with GitHub Actions
+- Code quality and security
 
-### Objetivos da Fase 2
+### Phase 2 goals
 
-A Fase 2 evolui o MVP para um ambiente com orquestração, infraestrutura como código e entrega contínua:
+Phase 2 evolves the MVP into an environment with orchestration, infrastructure as code and continuous delivery:
 
-- Execução da API e do PostgreSQL em **Kubernetes**, com Deployment, StatefulSet, Services, ConfigMaps e Secrets;
-- **Escalabilidade automática** da API com HorizontalPodAutoscaler (HPA) baseado em CPU e memória;
-- Provisionamento do cluster Kubernetes local e da infraestrutura do banco de dados com **Terraform**;
-- Pipeline de **CI/CD** com build, testes, publicação da imagem Docker e deploy automatizado no Kubernetes;
-- Health checks para as probes de liveness e readiness do Kubernetes;
-- Gestão de secrets sem credenciais versionadas no repositório.
+- Running the API and PostgreSQL on **Kubernetes**, with Deployment, StatefulSet, Services, ConfigMaps and Secrets;
+- **Autoscaling** of the API with a HorizontalPodAutoscaler (HPA) based on CPU and memory;
+- Provisioning of the local Kubernetes cluster and the database infrastructure with **Terraform**;
+- **CI/CD** pipeline with build, tests, Docker image publishing and automated deployment to Kubernetes;
+- Health checks for the Kubernetes liveness and readiness probes;
+- Secret management with no credentials committed to the repository.
 
-## 🚀 Como executar o projeto
+## 🚀 How to run the project
 
-O GarageHub pode ser executado de duas formas:
+GarageHub can be run in two ways:
 
-| Ambiente | Indicado para | Endereço da API |
+| Environment | Best for | API address |
 | --- | --- | --- |
-| **Docker Compose** | Desenvolvimento local e execução rápida | `http://localhost:8080` |
-| **Kubernetes local** (kind + Terraform) | Demonstração da Fase 2: orquestração, HPA e deploy | `http://localhost:30080` |
+| **Docker Compose** | Local development and quick runs | `http://localhost:8080` |
+| **Local Kubernetes** (kind + Terraform) | Phase 2 demo: orchestration, HPA and deployment | `http://localhost:30080` |
 
-Os dois ambientes podem ser executados ao mesmo tempo, pois utilizam portas diferentes.
+Both environments can run at the same time, since they use different ports.
 
-### Opção 1: Docker Compose
+### Option 1: Docker Compose
 
-A aplicação, o banco de dados PostgreSQL e o Mailpit são executados em containers, e os scripts de criação e carga inicial do banco são executados automaticamente.
+The application, the PostgreSQL database and Mailpit run in containers, and the database creation and initial data scripts run automatically.
 
-#### Pré-requisitos
+#### Prerequisites
 
 - Git
 - Docker
 - Docker Compose
 
-Não é necessário instalar localmente o .NET ou o PostgreSQL para executar a aplicação utilizando Docker.
+You don't need to install .NET or PostgreSQL locally to run the application with Docker.
 
-#### 1. Clonar o repositório
+#### 1. Clone the repository
 
 ```bash
 git clone https://github.com/beatavernaro/GarageHub.git
 cd GarageHub
 ```
 
-#### 2. Configurar as variáveis de ambiente (opcional)
+#### 2. Configure the environment variables (optional)
 
-O `docker-compose.yml` lê a senha do banco e a chave JWT de um arquivo `.env`, que não é versionado. Sem esse arquivo, são utilizados valores padrão de desenvolvimento e o ambiente sobe sem nenhuma configuração adicional.
+`docker-compose.yml` reads the database password and the JWT key from a `.env` file, which is not committed. Without this file, default development values are used and the environment starts with no additional configuration.
 
-Para definir valores próprios:
+To set your own values:
 
 ```bash
 cp .env.example .env
 ```
 
-#### 3. Subir o ambiente
+#### 3. Start the environment
 
 ```bash
 docker compose up --build
 ```
 
-O Docker Compose será responsável por:
+Docker Compose will:
 
-- Construir a imagem da API;
-- Inicializar o PostgreSQL;
-- Criar o banco de dados;
-- Executar os scripts de criação das tabelas;
-- Executar os dados iniciais (seed);
-- Aguardar o banco ficar pronto (healthcheck) antes de iniciar a API;
-- Configurar a comunicação entre a API e o banco de dados;
-- Iniciar o Mailpit, que recebe os e-mails de notificação enviados pela API.
+- Build the API image;
+- Start PostgreSQL;
+- Create the database;
+- Run the table creation scripts;
+- Load the initial data (seed);
+- Wait for the database to be ready (healthcheck) before starting the API;
+- Set up communication between the API and the database;
+- Start Mailpit, which receives the notification emails sent by the API.
 
-#### 4. Acessar a API
+#### 4. Access the API
 
 ```text
 Swagger:    http://localhost:8080/swagger
 Liveness:   http://localhost:8080/health/live
 Readiness:  http://localhost:8080/health/ready
-Mailpit:    http://localhost:8025   (e-mails enviados pela API)
+Mailpit:    http://localhost:8025   (emails sent by the API)
 ```
 
-#### 5. Encerrar o ambiente
+#### 5. Stop the environment
 
-Para interromper os containers mantendo os dados do PostgreSQL:
+To stop the containers while keeping the PostgreSQL data:
 
 ```bash
 docker compose down
 ```
 
-Para remover também os volumes, incluindo os dados armazenados:
+To also remove the volumes, including the stored data:
 
 ```bash
 docker compose down -v
 ```
 
-### Opção 2: Kubernetes local
+### Option 2: Local Kubernetes
 
-Execute no terminal do WSL (ou em Linux/macOS), a partir da raiz do repositório. Os pré-requisitos e cada etapa estão detalhados em [Infraestrutura com Terraform](#-infraestrutura-com-terraform) e [Kubernetes](#-kubernetes).
+Run these in the WSL terminal (or on Linux/macOS), from the repository root. The prerequisites and each step are detailed in [Infrastructure with Terraform](#-infrastructure-with-terraform) and [Kubernetes](#-kubernetes).
 
 ```bash
-# 1. Provisionar o cluster kind e a infraestrutura do banco
+# 1. Provision the kind cluster and the database infrastructure
 terraform -chdir=infra init
 terraform -chdir=infra apply
 
-# 2. Criar o arquivo de secrets (não versionado) e definir valores próprios
+# 2. Create the secrets file (not committed) and set your own values
 cp k8s/secrets.env.example k8s/secrets.env
 
-# 3. Build da imagem e deploy da API, do PostgreSQL e do Mailpit
+# 3. Build the image and deploy the API, PostgreSQL and Mailpit
 bash scripts/deploy-local.sh
 
-# 4. Verificar a aplicação
+# 4. Check the application
 bash scripts/smoke-test.sh
 
-# 5. (Opcional) Demonstrar o escalonamento automático
+# 5. (Optional) Demonstrate autoscaling
 bash scripts/load-test.sh
 
-# 6. (Opcional) Demonstrar as notificações por e-mail
-kubectl -n garagehub port-forward svc/garagehub-mailpit 8025:8025   # em outro terminal
+# 6. (Optional) Demonstrate the email notifications
+kubectl -n garagehub port-forward svc/garagehub-mailpit 8025:8025   # in another terminal
 bash scripts/demo-notificacao.sh
 ```
 
-A API fica disponível em `http://localhost:30080/swagger` e, com o port-forward ativo, o Mailpit em `http://localhost:8025`.
+The API is available at `http://localhost:30080/swagger` and, with the port-forward active, Mailpit at `http://localhost:8025`.
 
-Para remover todo o ambiente:
+To remove the whole environment:
 
 ```bash
 terraform -chdir=infra destroy
 ```
 
-## 🔐 Autenticação e acesso à API
+## 🔐 Authentication and API access
 
-O GarageHub utiliza autenticação baseada em **JWT (JSON Web Token)** para proteger as operações administrativas da API.
+GarageHub uses **JWT (JSON Web Token)** based authentication to protect the API's administrative operations.
 
-Os endpoints administrativos exigem que o usuário esteja autenticado. Após o login, a API retorna um token JWT que deve ser enviado nas requisições protegidas utilizando o esquema `Bearer`.
+Administrative endpoints require the user to be authenticated. After logging in, the API returns a JWT token that must be sent in protected requests using the `Bearer` scheme.
 
 ### Login
 
-A autenticação é realizada através do endpoint:
+Authentication is performed through the endpoint:
 
 ```http
 POST /api/Auth/login
 ```
 
-Para facilitar a execução e avaliação do projeto, o banco de dados é inicializado com usuários de desenvolvimento através do script de seed.
+To make the project easier to run and evaluate, the database is initialized with development users through the seed script.
 
-### Usuários de desenvolvimento
+### Development users
 
-| Perfil | E-mail | Senha |
+| Role | Email | Password |
 | --- | --- | --- |
-| Administrador | `admin@garagehub.com` | `Admin@123` |
-| Atendente | `atendente@garagehub.com` | `Atendente@123` |
+| Administrator | `admin@garagehub.com` | `Admin@123` |
+| Attendant | `atendente@garagehub.com` | `Atendente@123` |
 
-Os dois usuários possuem o mesmo nível de acesso aos endpoints protegidos.
+Both users have the same level of access to the protected endpoints.
 
-> As credenciais acima são destinadas exclusivamente ao ambiente acadêmico e de desenvolvimento. Em um ambiente de produção, credenciais e secrets não devem ser armazenados diretamente em arquivos versionados no repositório.
+> The credentials above are intended exclusively for the academic and development environment. In a production environment, credentials and secrets must not be stored directly in files committed to the repository.
 
-### Autenticação pelo Swagger
+### Authenticating in Swagger
 
-Para acessar os endpoints protegidos através do Swagger:
+To access the protected endpoints through Swagger:
 
-1. Acesse `http://localhost:8080/swagger`.
-2. Execute o endpoint `POST /api/Auth/login` utilizando as credenciais de desenvolvimento.
-3. Copie o token JWT retornado pela API.
-4. Clique no botão **Authorize** disponível no Swagger.
-5. Informe o token no campo de autenticação.
-6. Após a autorização, os endpoints administrativos poderão ser executados normalmente.
+1. Go to `http://localhost:8080/swagger`.
+2. Run the `POST /api/Auth/login` endpoint using the development credentials.
+3. Copy the JWT token returned by the API.
+4. Click the **Authorize** button in Swagger.
+5. Enter the token in the authentication field.
+6. Once authorized, the administrative endpoints can be called normally.
 
-### Proteção dos endpoints
+### Endpoint protection
 
-A API diferencia operações administrativas de operações que precisam ser acessíveis pelo cliente.
+The API distinguishes administrative operations from operations that must be accessible to the customer.
 
-As funcionalidades administrativas, como gerenciamento de clientes, veículos, serviços, estoque e ordens de serviço, são protegidas por autenticação JWT.
+Administrative features, such as managing customers, vehicles, services, inventory and service orders, are protected by JWT authentication.
 
-Operações que fazem parte da interação do cliente com a oficina podem ser disponibilizadas sem autenticação administrativa quando necessário ao fluxo de negócio, como o acompanhamento ou a resposta a um orçamento.
+Operations that are part of the customer's interaction with the shop can be made available without administrative authentication when the business flow requires it, such as tracking a service or responding to a quote.
 
-A configuração de autenticação também realiza a validação do token, incluindo:
+The authentication configuration also validates the token, including:
 
-- Assinatura do token;
-- Emissor (`Issuer`);
-- Destinatário (`Audience`);
-- Tempo de validade;
-- Identificação do usuário autenticado.
+- Token signature;
+- Issuer (`Issuer`);
+- Audience (`Audience`);
+- Expiration;
+- Identification of the authenticated user.
 
-Essa abordagem permite manter as operações internas protegidas enquanto preserva os endpoints necessários para interação externa com o sistema.
+This approach keeps internal operations protected while preserving the endpoints needed for external interaction with the system.
 
-## 🔧 Funcionalidades e fluxos de negócio
+## 🔧 Features and business flows
 
-O GarageHub centraliza o fluxo de atendimento de uma oficina mecânica, desde o cadastro do cliente e do veículo até a elaboração do orçamento, execução dos serviços e conclusão da Ordem de Serviço.
+GarageHub centralizes the service flow of an auto repair shop, from registering the customer and the vehicle to preparing the quote, executing the services and completing the Service Order.
 
-### Clientes
+### Customers
 
-O sistema permite o gerenciamento dos clientes da oficina, incluindo:
+The system allows managing the shop's customers, including:
 
-- Cadastro de pessoa física ou jurídica;
-- Identificação por CPF ou CNPJ;
-- Consulta por identificador ou documento;
-- Atualização dos dados cadastrais;
-- Inativação de clientes;
-- Registro de informações de contato e endereço.
+- Registration of individuals or companies;
+- Identification by CPF or CNPJ;
+- Lookup by identifier or document;
+- Updating registration data;
+- Deactivating customers;
+- Recording contact and address information.
 
-### Veículos
+### Vehicles
 
-Os veículos são vinculados aos seus respectivos clientes e possuem as informações necessárias para identificação e acompanhamento dos atendimentos.
+Vehicles are linked to their respective customers and hold the information needed to identify them and track the services performed.
 
-O sistema permite:
+The system allows:
 
-- Cadastro de veículos;
-- Associação do veículo ao cliente;
-- Identificação por placa;
-- Registro de marca, modelo, ano, cor, chassi e quilometragem;
-- Atualização dos dados do veículo;
-- Inativação de veículos;
-- Consulta dos veículos cadastrados.
+- Registering vehicles;
+- Associating the vehicle with the customer;
+- Identification by license plate;
+- Recording make, model, year, color, chassis number and mileage;
+- Updating vehicle data;
+- Deactivating vehicles;
+- Looking up registered vehicles.
 
-### Serviços
+### Services
 
-Os serviços representam os trabalhos que podem ser executados pela oficina.
+Services represent the work the shop can perform.
 
-Entre as funcionalidades disponíveis estão:
+The available features include:
 
-- Cadastro e atualização de serviços;
-- Definição e alteração de preço;
-- Ativação e inativação;
-- Consulta dos serviços disponíveis;
-- Acompanhamento do tempo médio de execução.
+- Registering and updating services;
+- Setting and changing prices;
+- Activation and deactivation;
+- Looking up available services;
+- Tracking the average execution time.
 
-### Peças, insumos e estoque
+### Parts, supplies and inventory
 
-O sistema possui controle dos itens utilizados durante a execução dos serviços, diferenciando peças e insumos.
+The system controls the items used while performing services, distinguishing between parts and supplies.
 
-A gestão de estoque contempla:
+Inventory management covers:
 
-- Cadastro de peças e insumos;
-- Código interno para identificação;
-- Definição e alteração de preço;
-- Controle da quantidade disponível;
-- Entrada manual de estoque;
-- Saída manual de estoque;
-- Ativação e inativação de itens;
-- Validação para impedir estoque negativo.
+- Registering parts and supplies;
+- Internal code for identification;
+- Setting and changing prices;
+- Tracking the available quantity;
+- Manual stock entry;
+- Manual stock withdrawal;
+- Activating and deactivating items;
+- Validation to prevent negative stock.
 
-### Orçamentos
+### Quotes
 
-O orçamento concentra os serviços, peças e insumos previstos para o atendimento do veículo.
+The quote gathers the services, parts and supplies planned for the vehicle's service.
 
-O fluxo permite:
+The flow allows:
 
-- Criação de orçamento para um cliente e veículo;
-- Inclusão e remoção de serviços, peças e insumos;
-- Alteração de quantidade e valor unitário dos itens;
-- Aplicação de desconto;
-- Cálculo do valor total;
-- Envio do orçamento para aprovação do cliente;
-- Aprovação;
-- Rejeição;
-- Cancelamento;
-- Expiração do orçamento.
+- Creating a quote for a customer and vehicle;
+- Adding and removing services, parts and supplies;
+- Changing the quantity and unit price of items;
+- Applying a discount;
+- Calculating the total amount;
+- Sending the quote to the customer for approval;
+- Approval;
+- Rejection;
+- Cancellation;
+- Quote expiration.
 
-O orçamento expira **15 dias após o envio ao cliente**, caso ainda esteja aguardando a decisão. A expiração é verificada sempre que o orçamento é consultado ou recebe uma operação, de modo que um orçamento vencido passa para o status `Expirado` e não pode mais ser aprovado.
+A quote expires **15 days after it is sent to the customer** if it is still awaiting a decision. Expiration is checked whenever the quote is retrieved or receives an operation, so an overdue quote moves to the `Expirado` (expired) status and can no longer be approved.
 
-Os itens adicionados ao orçamento mantêm um **snapshot das informações relevantes**, preservando os dados utilizados naquele momento mesmo que o cadastro original seja posteriormente alterado.
+Items added to the quote keep a **snapshot of the relevant information**, preserving the data used at that moment even if the original record is changed later.
 
-### Aprovação e geração da Ordem de Serviço
+### Approval and Service Order generation
 
-Quando um orçamento é aprovado, o sistema gera automaticamente a **Ordem de Serviço (OS)** correspondente.
+When a quote is approved, the system automatically generates the corresponding **Service Order (SO)**.
 
-A Ordem de Serviço mantém as informações necessárias para execução do atendimento, incluindo cliente, veículo, serviços e valores definidos no orçamento aprovado.
+The Service Order keeps the information needed to carry out the service, including the customer, vehicle, services and amounts defined in the approved quote.
 
-Durante a aprovação, o sistema também verifica a disponibilidade dos itens de estoque necessários e informa quando existem itens com quantidade insuficiente.
+During approval, the system also checks the availability of the required inventory items and reports when items have insufficient quantity.
 
-A gravação da aprovação e a geração da Ordem de Serviço ocorrem na mesma transação: se a OS não puder ser gravada, a aprovação também é desfeita.
+Saving the approval and generating the Service Order happen in the same transaction: if the SO cannot be saved, the approval is also rolled back.
 
-### Abertura direta da Ordem de Serviço
+### Direct Service Order opening
 
-Para atendimentos em que o serviço já está autorizado no momento da chegada do veículo, a Ordem de Serviço pode ser aberta em uma única requisição, informando cliente, veículo, serviços e peças.
+For cases where the service is already authorized when the vehicle arrives, the Service Order can be opened in a single request, providing the customer, vehicle, services and parts.
 
-Como toda Ordem de Serviço pertence a um orçamento, o sistema gera automaticamente um orçamento já aprovado com os itens informados e, a partir dele, cria a OS. Dessa forma, as mesmas regras de domínio da aprovação são aplicadas:
+Since every Service Order belongs to a quote, the system automatically generates an already approved quote with the given items and creates the SO from it. This way, the same domain rules as the approval flow apply:
 
-- O cliente e o veículo devem existir, estar ativos e o veículo deve pertencer ao cliente;
-- A OS deve possuir pelo menos um serviço;
-- Serviços e itens de estoque devem existir, estar ativos e não podem ser repetidos;
-- Quando o valor unitário não é informado, é utilizado o preço cadastrado do serviço ou do item de estoque;
-- Os itens mantêm o snapshot de nome e descrição do momento da abertura.
+- The customer and the vehicle must exist and be active, and the vehicle must belong to the customer;
+- The SO must have at least one service;
+- Services and inventory items must exist, be active and cannot be repeated;
+- When the unit price is not provided, the registered price of the service or inventory item is used;
+- Items keep a snapshot of the name and description at the time of opening.
 
-O orçamento, seus itens e a Ordem de Serviço são gravados em uma única transação. A resposta retorna a identificação da OS criada, a do orçamento vinculado e, assim como na aprovação, os itens com estoque insuficiente.
+The quote, its items and the Service Order are saved in a single transaction. The response returns the ID of the created SO, the ID of the linked quote and, as in the approval flow, the items with insufficient stock.
 
-### Execução dos serviços
+### Service execution
 
-Os serviços pertencentes à Ordem de Serviço possuem controle individual de execução.
+The services in a Service Order have individual execution tracking.
 
-O fluxo considera os estados:
+The flow considers the following states:
 
-- Aguardando execução;
-- Em execução;
-- Finalizado.
+- Awaiting execution;
+- In progress;
+- Completed.
 
-O sistema registra os momentos de início e finalização, permitindo posteriormente calcular o tempo gasto na execução dos serviços.
+The system records the start and completion times, making it possible to later calculate the time spent performing the services.
 
-As transições de status respeitam as regras do domínio, impedindo, por exemplo, a finalização de um serviço que ainda não tenha sido iniciado.
+Status transitions follow the domain rules, preventing, for example, a service from being completed before it has been started.
 
-### Acompanhamento da Ordem de Serviço
+### Service Order tracking
 
-A Ordem de Serviço representa o acompanhamento do atendimento após a aprovação do orçamento.
+The Service Order represents the tracking of the service after the quote is approved.
 
-Seu status é atualizado de acordo com a evolução do fluxo de execução, permitindo identificar o estágio atual do atendimento e consultar seu progresso através da API.
+Its status is updated as the execution flow progresses, making it possible to identify the current stage of the service and check its progress through the API.
 
-Ao final da execução de todos os serviços, a Ordem de Serviço pode ser finalizada e posteriormente marcada como entregue ao cliente.
+Once all services have been performed, the Service Order can be completed and then marked as delivered to the customer.
 
-### Monitoramento de tempo
+### Time monitoring
 
-O sistema registra informações temporais durante a execução dos serviços e das Ordens de Serviço.
+The system records time information during the execution of services and Service Orders.
 
-Esses dados permitem consultar indicadores de tempo de execução, incluindo o **tempo médio dos serviços**, oferecendo informações que podem auxiliar a oficina no acompanhamento da eficiência operacional.
+This data makes it possible to look up execution time indicators, including the **average service time**, providing information that can help the shop track its operational efficiency.
 
-## 📧 Notificações por e-mail (Mailpit)
+## 📧 Email notifications (Mailpit)
 
-Sempre que o status de uma Ordem de Serviço é alterado com sucesso, o cliente recebe um e-mail com:
+Whenever the status of a Service Order is successfully changed, the customer receives an email with:
 
-- a identificação da Ordem de Serviço;
-- o nome do cliente;
-- o novo status (Aguardando execução, Em execução, Finalizada ou Entregue).
+- the Service Order ID;
+- the customer's name;
+- the new status (Aguardando execução, Em execução, Finalizada or Entregue — awaiting execution, in progress, completed or delivered).
 
-Nos ambientes locais, os e-mails são enviados via SMTP para o **[Mailpit](https://mailpit.axllent.org/)**, que os captura e exibe em uma interface web. Nenhuma mensagem sai para a internet.
+In local environments, emails are sent via SMTP to **[Mailpit](https://mailpit.axllent.org/)**, which captures them and displays them in a web interface. No message goes out to the internet.
 
-### Quando o e-mail é enviado
+### When the email is sent
 
-| Operação | Endpoint | Notifica quando |
+| Operation | Endpoint | Notifies when |
 | --- | --- | --- |
-| Alterar o status de um serviço da OS | `PATCH /api/OrdensServico/{id}/servicos/{ordemServicoServicoId}/status` | O status recalculado da OS muda. Por exemplo, o primeiro serviço iniciado leva a OS para *Em execução*, e a finalização do último serviço a leva para *Finalizada* |
-| Entregar a OS | `POST /api/OrdensServico/{id}/entregar` | Sempre, pois a OS passa para *Entregue* |
+| Change the status of an SO service | `PATCH /api/OrdensServico/{id}/servicos/{ordemServicoServicoId}/status` | The recalculated SO status changes. For example, starting the first service moves the SO to *Em execução* (in progress), and completing the last service moves it to *Finalizada* (completed) |
+| Deliver the SO | `POST /api/OrdensServico/{id}/entregar` | Always, since the SO moves to *Entregue* (delivered) |
 
-Se a alteração de um serviço não muda o status da OS (por exemplo, iniciar um segundo serviço com a OS já em execução), nenhum e-mail é enviado. A abertura da OS também não gera notificação, pois não é uma alteração de status.
+If a service change does not change the SO status (for example, starting a second service when the SO is already in progress), no email is sent. Opening the SO does not trigger a notification either, since it is not a status change.
 
-### Funcionamento
+### How it works
 
-- `IEmailSender` (`Application/Interfaces/Notifications`) é a abstração do envio. O `OrdemServicoService` monta a mensagem e a envia **depois** de persistir a alteração da OS.
-- `SmtpEmailSender` (`Infrastructure/Notifications`) implementa o envio com o `SmtpClient` do próprio .NET, sem dependências adicionais.
-- **Falhas não afetam a OS:** se o envio falhar (servidor SMTP indisponível, timeout, cliente sem e-mail), o erro é registrado em log e a requisição retorna sucesso normalmente.
-- **Timeout curto:** o envio ocorre durante a requisição e é limitado a `Smtp:TimeoutSeconds` (5 segundos por padrão), para que uma indisponibilidade do servidor SMTP não deixe a API aguardando.
-- Não há filas, mensageria nem workers. O envio é síncrono e simples, adequado ao escopo do MVP.
+- `IEmailSender` (`Application/Interfaces/Notifications`) is the sending abstraction. `OrdemServicoService` builds the message and sends it **after** persisting the SO change.
+- `SmtpEmailSender` (`Infrastructure/Notifications`) implements sending with .NET's own `SmtpClient`, with no additional dependencies.
+- **Failures don't affect the SO:** if sending fails (SMTP server unavailable, timeout, customer without an email), the error is logged and the request returns success as usual.
+- **Short timeout:** sending happens during the request and is limited to `Smtp:TimeoutSeconds` (5 seconds by default), so an unavailable SMTP server doesn't leave the API waiting.
+- There are no queues, messaging or workers. Sending is synchronous and simple, suitable for the MVP scope.
 
-### Configuração
+### Configuration
 
-| Chave | Docker Compose | Kubernetes | Padrão (`appsettings.json`) |
+| Key | Docker Compose | Kubernetes | Default (`appsettings.json`) |
 | --- | --- | --- | --- |
 | `Smtp__Host` | `mailpit` | `garagehub-mailpit` | `localhost` |
 | `Smtp__Port` | `1025` | `1025` | `1025` |
 | `Smtp__From` | — | — | `GarageHub <nao-responda@garagehub.local>` |
 | `Smtp__TimeoutSeconds` | — | — | `5` |
 
-### Demonstração
+### Demo
 
-O script `scripts/demo-notificacao.sh` abre uma OS com os dados do seed, altera seu status (*Em execução* → *Finalizada* → *Entregue*) e confirma, pela API do Mailpit, que os três e-mails foram recebidos.
+The `scripts/demo-notificacao.sh` script opens an SO with the seed data, changes its status (*Em execução* → *Finalizada* → *Entregue*) and confirms, through the Mailpit API, that the three emails were received.
 
 #### Docker Compose
 
@@ -446,14 +446,14 @@ docker compose up -d --build
 BASE_URL=http://localhost:8080 bash scripts/demo-notificacao.sh
 ```
 
-#### Kubernetes local
+#### Local Kubernetes
 
 ```bash
-kubectl -n garagehub port-forward svc/garagehub-mailpit 8025:8025   # em outro terminal
+kubectl -n garagehub port-forward svc/garagehub-mailpit 8025:8025   # in another terminal
 bash scripts/demo-notificacao.sh
 ```
 
-Saída esperada:
+Expected output:
 
 ```text
 ==> E-mails recebidos no Mailpit (http://localhost:8025) para a OS a3fcf707-...
@@ -463,34 +463,34 @@ Saída esperada:
 ==> OK: 3 notificações recebidas. Veja as mensagens em http://localhost:8025
 ```
 
-Depois, abra `http://localhost:8025` para ver as mensagens. O fluxo também pode ser feito manualmente pelo Swagger: abra uma OS (`POST /api/OrdensServico`), altere o status de um serviço para `EmExecucao` e confira o e-mail no Mailpit.
+Then open `http://localhost:8025` to see the messages. The flow can also be run manually through Swagger: open an SO (`POST /api/OrdensServico`), change a service's status to `EmExecucao` and check the email in Mailpit.
 
-Para ver o comportamento em caso de falha, pare o Mailpit (`docker compose stop mailpit`) e altere o status de uma OS. A requisição continua retornando `204`, e o erro aparece em `docker logs garagehub-api`.
+To see the behavior on failure, stop Mailpit (`docker compose stop mailpit`) and change the status of an SO. The request still returns `204`, and the error shows up in `docker logs garagehub-api`.
 
-### Testes automatizados
+### Automated tests
 
-| Teste | Arquivo | Verifica |
+| Test | File | Checks |
 | --- | --- | --- |
-| Notificação na mudança de status | `OrdemServicoServiceTests` | O e-mail é enviado ao cliente com o Id da OS, o nome do cliente e o novo status (*Em execução*) |
-| Status da OS sem alteração | `OrdemServicoServiceTests` | Iniciar um segundo serviço com a OS já em execução não envia e-mail |
-| Entrega da OS | `OrdemServicoServiceTests` | O e-mail é enviado com o status *Entregue* |
-| Falha no envio | `OrdemServicoServiceTests` | A exceção do envio não é propagada, a OS é atualizada e o erro é registrado em log (`LogError`) |
-| Cliente não encontrado | `OrdemServicoServiceTests` | Nenhum e-mail é enviado, nenhuma exceção ocorre e um aviso é registrado (`LogWarning`) |
-| Timeout do SMTP | `SmtpEmailSenderTests` | Com um servidor que aceita a conexão e não responde, o envio é interrompido após o timeout configurado (1 s no teste) |
-| Configuração ausente | `SmtpEmailSenderTests` | Sem `Smtp:Host`, o envio falha com mensagem clara |
-| Fluxo completo via API | `FluxoOrdemServicoIntegrationTests` | Alterar o status de um serviço pelo endpoint gera a notificação. Nesse teste, o envio SMTP é substituído por um fake em memória (`FakeEmailSender`) |
+| Notification on status change | `OrdemServicoServiceTests` | The email is sent to the customer with the SO ID, the customer's name and the new status (*Em execução*) |
+| SO status unchanged | `OrdemServicoServiceTests` | Starting a second service when the SO is already in progress does not send an email |
+| SO delivery | `OrdemServicoServiceTests` | The email is sent with the *Entregue* status |
+| Sending failure | `OrdemServicoServiceTests` | The sending exception is not propagated, the SO is updated and the error is logged (`LogError`) |
+| Customer not found | `OrdemServicoServiceTests` | No email is sent, no exception occurs and a warning is logged (`LogWarning`) |
+| SMTP timeout | `SmtpEmailSenderTests` | With a server that accepts the connection and doesn't respond, sending is aborted after the configured timeout (1 s in the test) |
+| Missing configuration | `SmtpEmailSenderTests` | Without `Smtp:Host`, sending fails with a clear message |
+| Full flow via API | `FluxoOrdemServicoIntegrationTests` | Changing a service's status through the endpoint triggers the notification. In this test, SMTP sending is replaced by an in-memory fake (`FakeEmailSender`) |
 
-### Resultado da validação
+### Validation results
 
-| Ambiente | Cenário | Resultado |
+| Environment | Scenario | Result |
 | --- | --- | --- |
-| Testes automatizados | `dotnet test` | 369 testes aprovados e 0 falhas. Cobertura de linhas de 97,93% medida pelo Coverlet (no SonarQube Cloud, 96,7%) |
-| Docker Compose | `scripts/demo-notificacao.sh` | 3 e-mails recebidos no Mailpit (*Em execução*, *Finalizada*, *Entregue*) |
-| Docker Compose | Mailpit parado | Todas as requisições retornaram sucesso, a OS foi atualizada e o erro foi registrado no log da API |
-| Kubernetes (kind) | `scripts/deploy-local.sh` | Rollouts de `garagehub-db`, `garagehub-mailpit` e `garagehub-api` concluídos |
-| Kubernetes (kind) | `scripts/demo-notificacao.sh` via port-forward | 3 e-mails recebidos no Mailpit do cluster |
+| Automated tests | `dotnet test` | 369 tests passed and 0 failures. Line coverage of 97.93% measured by Coverlet (96.7% on SonarQube Cloud) |
+| Docker Compose | `scripts/demo-notificacao.sh` | 3 emails received in Mailpit (*Em execução*, *Finalizada*, *Entregue*) |
+| Docker Compose | Mailpit stopped | All requests returned success, the SO was updated and the error was recorded in the API log |
+| Kubernetes (kind) | `scripts/deploy-local.sh` | Rollouts of `garagehub-db`, `garagehub-mailpit` and `garagehub-api` completed |
+| Kubernetes (kind) | `scripts/demo-notificacao.sh` via port-forward | 3 emails received in the cluster's Mailpit |
 
-E-mail recebido no Mailpit:
+Email received in Mailpit:
 
 ```text
 Assunto: GarageHub - Ordem de Serviço f0a5d844-42b6-4b0e-ae45-1c1bcd077c3d: Entregue
@@ -506,150 +506,150 @@ Novo status: Entregue
 GarageHub
 ```
 
-Log da API com o Mailpit indisponível:
+API log with Mailpit unavailable:
 
 ```text
 fail: Application.Services.OrdemServicoService[0]
       Falha ao enviar a notificação de alteração de status da ordem de serviço 46c74bea-2548-498b-a970-9727010a8c56.
 ```
 
-### Limitações
+### Limitations
 
-- O envio é síncrono e ocorre dentro da requisição. Com o servidor SMTP lento ou inacessível, a resposta pode demorar até o timeout configurado.
-- Não há reenvio: uma notificação que falhou fica apenas registrada em log.
-- O Mailpit guarda as mensagens em memória, então elas se perdem quando o container ou o pod é recriado.
-- No Kubernetes, a interface do Mailpit não fica exposta fora do cluster e é acessada via `kubectl port-forward`.
+- Sending is synchronous and happens within the request. With a slow or unreachable SMTP server, the response can take up to the configured timeout.
+- There is no retry: a failed notification is only logged.
+- Mailpit keeps messages in memory, so they are lost when the container or pod is recreated.
+- On Kubernetes, the Mailpit interface is not exposed outside the cluster and is accessed via `kubectl port-forward`.
 
-## 🏗️ Arquitetura e Domain-Driven Design
+## 🏗️ Architecture and Domain-Driven Design
 
-O GarageHub foi desenvolvido como um **monólito modular**, utilizando princípios de **Clean Architecture** e **Domain-Driven Design (DDD)** para organizar as responsabilidades da aplicação e manter as regras de negócio independentes de detalhes de infraestrutura.
+GarageHub was developed as a **modular monolith**, using **Clean Architecture** and **Domain-Driven Design (DDD)** principles to organize the application's responsibilities and keep the business rules independent of infrastructure details.
 
-A solução está dividida em quatro projetos principais: **Domain, Application, Infrastructure e API**.
+The solution is split into four main projects: **Domain, Application, Infrastructure and API**.
 
 ### Domain
 
-A camada de domínio concentra as regras de negócio e os conceitos centrais do GarageHub.
+The domain layer holds GarageHub's business rules and core concepts.
 
-Nela estão localizados:
+It contains:
 
-- Entidades do domínio;
-- Regras e invariantes de negócio;
+- Domain entities;
+- Business rules and invariants;
 - Value Objects;
-- Enums relacionados aos estados do sistema;
-- Exceções de domínio;
-- Validações relacionadas aos objetos de negócio.
+- Enums for the system's states;
+- Domain exceptions;
+- Validations for the business objects.
 
-As entidades são responsáveis por proteger seu próprio estado. Operações como aprovação de orçamento, alteração de status, movimentação de estoque e execução de serviços são realizadas através de comportamentos do domínio, evitando que regras importantes fiquem espalhadas pelos controllers ou pela infraestrutura.
+Entities are responsible for protecting their own state. Operations such as approving a quote, changing status, moving inventory and executing services are performed through domain behaviors, preventing important rules from being scattered across controllers or infrastructure.
 
 ### Application
 
-A camada de aplicação coordena os casos de uso do sistema e faz a comunicação entre o domínio e as abstrações necessárias para execução das operações.
+The application layer coordinates the system's use cases and connects the domain with the abstractions needed to carry out the operations.
 
-Ela contém:
+It contains:
 
 - Application Services;
-- DTOs de entrada e saída;
-- Interfaces dos serviços;
-- Interfaces dos repositórios;
-- Abstrações utilizadas pelos casos de uso.
+- Input and output DTOs;
+- Service interfaces;
+- Repository interfaces;
+- Abstractions used by the use cases.
 
-Essa camada organiza fluxos como criação de clientes, elaboração e aprovação de orçamentos, geração de Ordens de Serviço e movimentação de estoque, delegando às entidades as regras que pertencem ao domínio.
+This layer organizes flows such as creating customers, preparing and approving quotes, generating Service Orders and moving inventory, delegating to the entities the rules that belong to the domain.
 
 ### Infrastructure
 
-A camada de infraestrutura contém as implementações relacionadas ao acesso a recursos externos e persistência dos dados.
+The infrastructure layer contains the implementations related to accessing external resources and persisting data.
 
-Entre suas responsabilidades estão:
+Its responsibilities include:
 
-- Implementação dos repositórios;
-- Acesso ao PostgreSQL;
-- Execução das consultas utilizando Dapper;
-- Scripts SQL;
-- Criação do schema do banco;
-- Seed dos dados iniciais;
-- Envio de e-mails via SMTP (notificações de status da OS);
-- Configuração das dependências de infraestrutura.
+- Repository implementations;
+- PostgreSQL access;
+- Running queries with Dapper;
+- SQL scripts;
+- Database schema creation;
+- Seeding of initial data;
+- Sending emails via SMTP (SO status notifications);
+- Configuration of infrastructure dependencies.
 
-As abstrações dos repositórios permanecem na camada de aplicação, enquanto suas implementações ficam na infraestrutura, reduzindo o acoplamento dos casos de uso com a tecnologia de persistência.
+Repository abstractions stay in the application layer, while their implementations live in the infrastructure layer, reducing the coupling of use cases to the persistence technology.
 
 ### API
 
-A camada de API representa o ponto de entrada HTTP da aplicação.
+The API layer is the application's HTTP entry point.
 
-Ela é responsável por:
+It is responsible for:
 
-- Controllers REST;
-- Configuração da aplicação;
-- Autenticação e autorização JWT;
-- Identificação do usuário autenticado;
-- Middleware para tratamento global de exceções;
-- Configuração do Swagger/OpenAPI;
-- Injeção das dependências necessárias para execução da aplicação.
+- REST controllers;
+- Application configuration;
+- JWT authentication and authorization;
+- Identifying the authenticated user;
+- Middleware for global exception handling;
+- Swagger/OpenAPI configuration;
+- Injecting the dependencies needed to run the application.
 
-Os controllers permanecem responsáveis principalmente por receber as requisições e encaminhá-las para os serviços da aplicação, evitando concentrar regras de negócio na camada HTTP.
+Controllers are mainly responsible for receiving requests and forwarding them to the application services, avoiding concentrating business rules in the HTTP layer.
 
-### Aplicação de Domain-Driven Design
+### Applying Domain-Driven Design
 
-O DDD foi utilizado para modelar o sistema a partir dos conceitos e processos existentes no domínio de uma oficina mecânica.
+DDD was used to model the system based on the concepts and processes of an auto repair shop domain.
 
-Entre os principais conceitos representados no modelo estão:
+The main concepts represented in the model include:
 
-- Cliente;
-- Veículo;
-- Serviço;
-- Item de Estoque;
-- Orçamento;
-- Ordem de Serviço;
-- Aprovação e rejeição de orçamento;
-- Execução de serviço;
-- Movimentação de estoque;
-- Entrega do veículo.
+- Customer;
+- Vehicle;
+- Service;
+- Inventory Item;
+- Quote;
+- Service Order;
+- Quote approval and rejection;
+- Service execution;
+- Inventory movement;
+- Vehicle delivery.
 
-As regras relacionadas a esses conceitos são mantidas próximas às entidades responsáveis por elas, buscando evitar modelos compostos apenas por propriedades sem comportamento.
+The rules related to these concepts are kept close to the entities responsible for them, avoiding models made up only of properties with no behavior.
 
-### Principais regras de domínio
+### Main domain rules
 
-Entre as regras implementadas estão:
+The implemented rules include:
 
-- Um orçamento deve seguir transições de status válidas;
-- A aprovação de um orçamento gera uma Ordem de Serviço;
-- Orçamentos possuem controle de expiração;
-- Serviços devem ser iniciados antes de serem finalizados;
-- Serviços finalizados não podem retornar para estados anteriores;
-- O estoque de uma peça ou insumo não pode ficar negativo;
-- A disponibilidade de estoque é verificada durante o fluxo do orçamento;
-- Alterações de preço não modificam os valores registrados anteriormente em orçamentos e Ordens de Serviço;
-- Os itens mantêm snapshots das informações relevantes para preservar o histórico;
-- A Ordem de Serviço acompanha a evolução dos serviços associados;
-- Datas de início, finalização e entrega são registradas de acordo com as ações realizadas no domínio.
+- A quote must follow valid status transitions;
+- Approving a quote generates a Service Order;
+- Quotes have expiration control;
+- Services must be started before they are completed;
+- Completed services cannot return to previous states;
+- The stock of a part or supply cannot become negative;
+- Stock availability is checked during the quote flow;
+- Price changes do not modify amounts previously recorded in quotes and Service Orders;
+- Items keep snapshots of the relevant information to preserve history;
+- The Service Order follows the progress of its associated services;
+- Start, completion and delivery dates are recorded according to the actions performed in the domain.
 
-### Linguagem Ubíqua
+### Ubiquitous Language
 
-O projeto utiliza uma **Linguagem Ubíqua** para manter os mesmos termos de negócio na documentação, no código e nas APIs.
+The project uses a **Ubiquitous Language** to keep the same business terms in the documentation, the code and the APIs.
 
-Termos como `Orcamento`, `OrdemServico`, `Servico`, `ItemEstoque`, `Cliente` e `Veiculo` representam diretamente conceitos utilizados no domínio da oficina, reduzindo diferenças entre a linguagem técnica e a linguagem de negócio.
+Terms such as `Orcamento` (quote), `OrdemServico` (service order), `Servico` (service), `ItemEstoque` (inventory item), `Cliente` (customer) and `Veiculo` (vehicle) directly represent concepts used in the shop's domain, reducing the gap between technical language and business language.
 
-A modelagem completa do domínio, incluindo **Event Storming, agregados, eventos, comandos, políticas, diagramas e Linguagem Ubíqua**, está disponível na documentação DDD do projeto.
+The complete domain model, including **Event Storming, aggregates, events, commands, policies, diagrams and Ubiquitous Language**, is available in the project's DDD documentation.
 
-**Documentação DDD:**  
+**DDD documentation:**  
 https://github.com/beatavernaro/GarageHub/tree/main/Documentacao/DDD
 
-## 📁 Estrutura do projeto
+## 📁 Project structure
 
-A solução foi organizada de forma a separar as responsabilidades de domínio, aplicação, infraestrutura, exposição da API e testes automatizados.
+The solution is organized to separate the responsibilities of domain, application, infrastructure, API exposure and automated tests.
 
-A estrutura principal do GarageHub é:
+GarageHub's main structure is:
 
 ```text
 GarageHub/
 ├── .github/
-│   └── workflows/           # Build, testes, análise SonarQube, imagem (GHCR) e deploy no Kubernetes
+│   └── workflows/           # Build, tests, SonarQube analysis, image (GHCR) and Kubernetes deployment
 │
-├── docs/                    # Especificação OpenAPI da API
-├── Documentacao/            # Documentação DDD e documento de entrega
-├── infra/                   # Terraform: cluster kind, metrics-server e infraestrutura do banco
-├── k8s/                     # Manifestos Kubernetes (kustomize)
-├── scripts/                 # Deploy local, smoke test, teste de carga e demonstração das notificações
+├── docs/                    # API OpenAPI specification
+├── Documentacao/            # DDD documentation and delivery document
+├── infra/                   # Terraform: kind cluster, metrics-server and database infrastructure
+├── k8s/                     # Kubernetes manifests (kustomize)
+├── scripts/                 # Local deployment, smoke test, load test and notification demo
 │
 ├── src/
 │   ├── Api/
@@ -666,13 +666,13 @@ GarageHub/
 └── README.md
 ```
 
-Os diretórios `infra/`, `k8s/` e `scripts/` são descritos em [Infraestrutura com Terraform](#-infraestrutura-com-terraform), [Kubernetes](#-kubernetes) e [Escalabilidade automática (HPA)](#-escalabilidade-automática-hpa).
+The `infra/`, `k8s/` and `scripts/` directories are described in [Infrastructure with Terraform](#-infrastructure-with-terraform), [Kubernetes](#-kubernetes) and [Autoscaling (HPA)](#-autoscaling-hpa).
 
 ### `src/Domain`
 
-Contém o núcleo do negócio e não depende das camadas externas da aplicação.
+Contains the business core and does not depend on the application's outer layers.
 
-Principais elementos:
+Main elements:
 
 ```text
 Domain/
@@ -684,13 +684,13 @@ Domain/
 └── ValueObjects/
 ```
 
-Nesta camada estão entidades como `Cliente`, `Veiculo`, `Servico`, `ItemEstoque`, `Orcamento` e `OrdemServico`, juntamente com suas regras e comportamentos de domínio.
+This layer contains entities such as `Cliente`, `Veiculo`, `Servico`, `ItemEstoque`, `Orcamento` and `OrdemServico`, along with their domain rules and behaviors.
 
 ### `src/Application`
 
-Contém os casos de uso e a coordenação das operações da aplicação.
+Contains the use cases and the coordination of the application's operations.
 
-Principais elementos:
+Main elements:
 
 ```text
 Application/
@@ -703,13 +703,13 @@ Application/
 └── Services/
 ```
 
-Os DTOs definem os dados utilizados na entrada e saída dos casos de uso. As interfaces estabelecem os contratos necessários para a aplicação, enquanto os Application Services coordenam os fluxos utilizando as entidades e os repositórios.
+DTOs define the data used as input and output of the use cases. Interfaces establish the contracts the application needs, while Application Services coordinate the flows using the entities and repositories.
 
 ### `src/Infrastructure`
 
-Contém as implementações relacionadas à persistência e ao acesso ao banco de dados.
+Contains the implementations related to persistence and database access.
 
-Principais elementos:
+Main elements:
 
 ```text
 Infrastructure/
@@ -722,17 +722,17 @@ Infrastructure/
 └── SQL/
 ```
 
-Os repositórios implementam os contratos definidos pela aplicação e utilizam **Dapper** para comunicação com o PostgreSQL.
+Repositories implement the contracts defined by the application and use **Dapper** to communicate with PostgreSQL.
 
-As consultas SQL são mantidas separadamente dos repositórios, facilitando sua leitura e manutenção.
+SQL queries are kept separate from the repositories, making them easier to read and maintain.
 
-A pasta de banco de dados também contém os scripts responsáveis pela criação da estrutura e pelos dados iniciais utilizados no ambiente de desenvolvimento.
+The database folder also contains the scripts responsible for creating the structure and for the initial data used in the development environment.
 
 ### `src/Api`
 
-Representa a camada HTTP e o ponto de inicialização da aplicação.
+Represents the HTTP layer and the application's startup point.
 
-Principais elementos:
+Main elements:
 
 ```text
 Api/
@@ -742,28 +742,28 @@ Api/
 └── Security/
 ```
 
-Os controllers disponibilizam os recursos através da API REST, enquanto os componentes de segurança são responsáveis pela integração com a autenticação JWT.
+Controllers expose the resources through the REST API, while the security components handle the integration with JWT authentication.
 
-O middleware centraliza o tratamento das exceções geradas durante as requisições.
+The middleware centralizes the handling of exceptions raised during requests.
 
-O `Program.cs` realiza a configuração da aplicação, incluindo injeção de dependências, autenticação, autorização, Swagger/OpenAPI e pipeline HTTP.
+`Program.cs` configures the application, including dependency injection, authentication, authorization, Swagger/OpenAPI and the HTTP pipeline.
 
 ### `tests/Tests`
 
-Concentra os testes automatizados do projeto.
+Holds the project's automated tests.
 
-Os testes são divididos entre:
+The tests are divided into:
 
-- **Testes unitários**, responsáveis por validar isoladamente regras de domínio e serviços da aplicação;
-- **Testes de integração**, responsáveis por validar a interação entre diferentes componentes, incluindo API, autenticação, aplicação e persistência no PostgreSQL.
+- **Unit tests**, which validate domain rules and application services in isolation;
+- **Integration tests**, which validate the interaction between different components, including the API, authentication, application and persistence in PostgreSQL.
 
-Essa separação permite testar tanto as regras individualmente quanto os principais fluxos da aplicação executados de forma integrada.
+This separation makes it possible to test both the individual rules and the main application flows running together.
 
-### Dependências entre as camadas
+### Dependencies between layers
 
-A organização das dependências busca manter o domínio independente das tecnologias utilizadas nas camadas externas.
+The dependency organization aims to keep the domain independent of the technologies used in the outer layers.
 
-De forma simplificada, a relação entre os projetos segue:
+In simplified form, the relationship between the projects is:
 
 ```text
 API → Application → Domain
@@ -771,37 +771,37 @@ API → Application → Domain
 Infrastructure → Application / Domain
 ```
 
-A camada de domínio permanece no centro da solução, enquanto detalhes como HTTP, PostgreSQL, Dapper e autenticação são tratados nas camadas externas.
+The domain layer stays at the center of the solution, while details such as HTTP, PostgreSQL, Dapper and authentication are handled in the outer layers.
 
-### Diagrama de componentes
+### Component diagram
 
 ```mermaid
 flowchart LR
-    cliente["Cliente HTTP<br/>(Swagger, Postman, curl)"]
+    cliente["HTTP client<br/>(Swagger, Postman, curl)"]
 
     subgraph api["Api"]
         ctrl["Controllers"]
-        mw["Middleware de exceções"]
-        jwt["Autenticação JWT"]
+        mw["Exception middleware"]
+        jwt["JWT authentication"]
         hc["Health checks<br/>/health/live · /health/ready"]
     end
 
     subgraph app["Application"]
         svc["Application Services"]
-        contratos["Interfaces<br/>repositórios · Unit of Work · segurança · notificações"]
+        contratos["Interfaces<br/>repositories · Unit of Work · security · notifications"]
         dtos["DTOs"]
     end
 
     subgraph dom["Domain"]
-        ent["Entidades e Value Objects"]
-        val["Validadores e regras de negócio"]
+        ent["Entities and Value Objects"]
+        val["Validators and business rules"]
     end
 
     subgraph infra["Infrastructure"]
-        repo["Repositórios (Dapper)"]
-        sql["Consultas SQL"]
+        repo["Repositories (Dapper)"]
+        sql["SQL queries"]
         uow["DbSession (Unit of Work)"]
-        seg["JWT e BCrypt"]
+        seg["JWT and BCrypt"]
         smtp["SmtpEmailSender"]
     end
 
@@ -815,9 +815,9 @@ flowchart LR
     svc --> ent
     ent --> val
     svc --> contratos
-    repo -. implementa .-> contratos
-    seg -. implementa .-> contratos
-    smtp -. implementa .-> contratos
+    repo -. implements .-> contratos
+    seg -. implements .-> contratos
+    smtp -. implements .-> contratos
     smtp --> mailpit
     repo --> sql
     repo --> uow
@@ -825,562 +825,562 @@ flowchart LR
     hc --> db
 ```
 
-## 🗄️ Banco de dados e persistência
+## 🗄️ Database and persistence
 
-O GarageHub utiliza **PostgreSQL** como banco de dados relacional e **Dapper** para realizar o acesso e a persistência dos dados.
+GarageHub uses **PostgreSQL** as its relational database and **Dapper** for data access and persistence.
 
-A camada de persistência foi implementada na Infrastructure, mantendo os detalhes de acesso ao banco separados das regras de negócio e dos casos de uso da aplicação.
+The persistence layer was implemented in Infrastructure, keeping database access details separate from the business rules and the application's use cases.
 
 ### PostgreSQL
 
-O PostgreSQL foi escolhido por ser um banco de dados relacional robusto, open source e amplamente utilizado em aplicações modernas.
+PostgreSQL was chosen because it is a robust, open source relational database widely used in modern applications.
 
-A escolha também está relacionada às características do domínio do GarageHub, que possui dados naturalmente relacionais e necessita preservar a consistência entre informações como:
+The choice is also related to the characteristics of GarageHub's domain, whose data is naturally relational and needs to preserve consistency between information such as:
 
-- Clientes e veículos;
-- Orçamentos e seus itens;
-- Ordens de Serviço e seus serviços;
-- Serviços, peças e insumos;
-- Usuários e o registro de quem criou e alterou cada entidade.
+- Customers and vehicles;
+- Quotes and their items;
+- Service Orders and their services;
+- Services, parts and supplies;
+- Users and the record of who created and changed each entity.
 
-Não há uma tabela de auditoria separada. As próprias tabelas possuem as colunas `criado_por_id`, `data_criacao`, `alterado_por_id` e `data_alteracao`, preenchidas com o usuário identificado pelo token JWT.
+There is no separate audit table. The tables themselves have the columns `criado_por_id`, `data_criacao`, `alterado_por_id` and `data_alteracao` (created by, created at, changed by, changed at), filled in with the user identified by the JWT token.
 
-O uso de um banco relacional permite representar essas relações de forma explícita através de chaves primárias, chaves estrangeiras, constraints e transações.
+Using a relational database makes it possible to represent these relationships explicitly through primary keys, foreign keys, constraints and transactions.
 
-Além disso, o PostgreSQL possui suporte adequado aos tipos utilizados pela aplicação, incluindo UUIDs, valores monetários, datas e valores booleanos.
+In addition, PostgreSQL has proper support for the types used by the application, including UUIDs, monetary values, dates and booleans.
 
-### Persistência com Dapper
+### Persistence with Dapper
 
-O acesso ao PostgreSQL é realizado utilizando **Dapper**, um micro ORM para .NET.
+PostgreSQL is accessed using **Dapper**, a micro ORM for .NET.
 
-A escolha pelo Dapper permite manter maior controle sobre as consultas executadas pela aplicação, utilizando SQL explícito e evitando abstrações adicionais sobre operações que possuem comportamento bem definido.
+Choosing Dapper gives more control over the queries executed by the application, using explicit SQL and avoiding additional abstractions over operations with well-defined behavior.
 
-Os repositórios são responsáveis por executar as operações de persistência e transformar os resultados das consultas em objetos utilizados pela aplicação.
+Repositories are responsible for executing persistence operations and transforming query results into objects used by the application.
 
-Essa abordagem mantém uma separação clara entre:
+This approach keeps a clear separation between:
 
-- Regras de domínio;
-- Casos de uso;
-- Contratos de persistência;
-- Implementação dos repositórios;
-- Consultas SQL.
+- Domain rules;
+- Use cases;
+- Persistence contracts;
+- Repository implementation;
+- SQL queries.
 
-### Repositórios
+### Repositories
 
-A aplicação utiliza o padrão **Repository** para abstrair o acesso aos dados.
+The application uses the **Repository** pattern to abstract data access.
 
-Os contratos dos repositórios são definidos através de interfaces na camada Application, enquanto suas implementações ficam na camada Infrastructure.
+Repository contracts are defined through interfaces in the Application layer, while their implementations live in the Infrastructure layer.
 
-Dessa forma, os serviços da aplicação dependem das abstrações necessárias para executar seus casos de uso, sem depender diretamente do Dapper ou do PostgreSQL.
+This way, the application services depend on the abstractions needed to run their use cases, without depending directly on Dapper or PostgreSQL.
 
-Entre os repositórios utilizados estão os responsáveis por:
+The repositories in use include those responsible for:
 
-- Clientes;
-- Veículos;
-- Serviços;
-- Itens de estoque;
-- Orçamentos;
-- Ordens de Serviço;
-- Usuários.
+- Customers;
+- Vehicles;
+- Services;
+- Inventory items;
+- Quotes;
+- Service Orders;
+- Users.
 
-### Transações e Unit of Work
+### Transactions and Unit of Work
 
-Operações que gravam mais de um agregado precisam ser atômicas. Na aprovação de um orçamento e na abertura direta de uma Ordem de Serviço, por exemplo, o orçamento e a OS devem ser gravados juntos ou não ser gravados.
+Operations that write more than one aggregate must be atomic. When approving a quote or directly opening a Service Order, for example, the quote and the SO must be saved together or not at all.
 
-Para isso, a camada Application define o contrato `IUnitOfWork`. Os serviços delimitam o trecho transacional com `ExecutarEmTransacaoAsync`, sem depender do Dapper ou do PostgreSQL.
+For this, the Application layer defines the `IUnitOfWork` contract. Services delimit the transactional section with `ExecutarEmTransacaoAsync`, without depending on Dapper or PostgreSQL.
 
-A implementação fica em `Infrastructure/Database/DbSession`, registrada com escopo por requisição:
+The implementation is in `Infrastructure/Database/DbSession`, registered with a per-request scope:
 
-- Dentro de uma transação, os repositórios participantes (`OrcamentoRepository` e `OrdemServicoRepository`) compartilham a mesma conexão e transação, e todas as gravações são confirmadas ou desfeitas juntas;
-- Fora de uma transação, cada operação abre a própria conexão, mantendo o comportamento dos demais fluxos;
-- Repositórios que precisam de transação local, como a gravação dos itens do orçamento, passam a participar da transação da Unit of Work quando ela está ativa, em vez de abrir uma transação própria.
+- Inside a transaction, the participating repositories (`OrcamentoRepository` and `OrdemServicoRepository`) share the same connection and transaction, and all writes are committed or rolled back together;
+- Outside a transaction, each operation opens its own connection, keeping the behavior of the other flows;
+- Repositories that need a local transaction, such as saving the quote items, join the Unit of Work transaction when it is active instead of opening their own transaction.
 
-### Consultas SQL
+### SQL queries
 
-As consultas utilizadas pelos repositórios são mantidas em arquivos `.sql` separados. Essa organização evita concentrar grandes consultas diretamente nas classes C# e facilita:
+The queries used by the repositories are kept in separate `.sql` files. This organization avoids concentrating large queries directly in C# classes and makes it easier to:
 
-- Leitura das queries;
-- Manutenção;
-- Identificação das operações realizadas no banco;
-- Evolução das consultas sem misturá-las com a lógica dos repositórios.
+- Read the queries;
+- Maintain them;
+- Identify the operations performed on the database;
+- Evolve the queries without mixing them with repository logic.
 
-O Dapper é utilizado para executar essas consultas e realizar o mapeamento dos resultados.
+Dapper is used to run these queries and map the results.
 
-### Criação e inicialização do banco
+### Database creation and initialization
 
-A estrutura inicial do banco de dados é definida através de scripts SQL versionados junto ao projeto.
+The initial database structure is defined through SQL scripts versioned with the project.
 
-Os principais scripts são:
+The main scripts are:
 
 ```text
 src/Infrastructure/Database/01-schema.sql
 src/Infrastructure/Database/02-seed.sql
 ```
 
-O `01-schema.sql` é responsável pela criação da estrutura necessária para a aplicação, incluindo tabelas, relacionamentos e constraints.
+`01-schema.sql` creates the structure the application needs, including tables, relationships and constraints.
 
-O `02-seed.sql` adiciona os dados iniciais necessários para utilização do ambiente de desenvolvimento, incluindo os usuários utilizados para autenticação.
+`02-seed.sql` adds the initial data needed to use the development environment, including the users used for authentication.
 
-Os mesmos scripts são utilizados em todos os ambientes, sem cópias:
+The same scripts are used in all environments, with no copies:
 
-| Ambiente | Como os scripts são executados |
+| Environment | How the scripts are run |
 | --- | --- |
-| Docker Compose | Diretório montado em `/docker-entrypoint-initdb.d` do PostgreSQL |
-| Kubernetes | Publicados pelo Terraform no ConfigMap `garagehub-db-init`, montado em `/docker-entrypoint-initdb.d` |
-| CI/CD | Aplicados com `psql` no banco usado pelos testes de integração |
+| Docker Compose | Directory mounted at PostgreSQL's `/docker-entrypoint-initdb.d` |
+| Kubernetes | Published by Terraform in the `garagehub-db-init` ConfigMap, mounted at `/docker-entrypoint-initdb.d` |
+| CI/CD | Applied with `psql` to the database used by the integration tests |
 
-No Docker Compose e no Kubernetes, os scripts só são executados quando o volume de dados do PostgreSQL está vazio. Para recriar o banco do zero, veja [Solução de problemas](#-solução-de-problemas).
+In Docker Compose and Kubernetes, the scripts only run when the PostgreSQL data volume is empty. To recreate the database from scratch, see [Troubleshooting](#-troubleshooting).
 
-Isso permite que um novo ambiente seja criado de maneira reproduzível sem necessidade de criação manual das tabelas ou inserção manual dos dados iniciais.
+This allows a new environment to be created reproducibly without having to create the tables or insert the initial data manually.
 
-### Integridade dos dados
+### Data integrity
 
-Além das validações realizadas pela aplicação e pelo domínio, o banco de dados também possui responsabilidades relacionadas à integridade dos dados persistidos.
+In addition to the validations performed by the application and the domain, the database also has responsibilities related to the integrity of the persisted data.
 
-A modelagem utiliza recursos como:
+The model uses features such as:
 
-- Chaves primárias;
-- Chaves estrangeiras;
-- Campos obrigatórios;
-- Restrições de unicidade;
+- Primary keys;
+- Foreign keys;
+- Required fields;
+- Uniqueness constraints;
 - Constraints;
-- Tipos de dados adequados para cada informação.
+- Appropriate data types for each piece of information.
 
-Dessa forma, as regras de negócio permanecem concentradas na aplicação e no domínio, enquanto o PostgreSQL atua também como uma camada adicional de proteção da consistência estrutural dos dados.
+This way, the business rules stay concentrated in the application and the domain, while PostgreSQL also acts as an additional layer protecting the structural consistency of the data.
 
-## 🛠️ Tecnologias utilizadas
+## 🛠️ Technologies used
 
-O GarageHub foi desenvolvido utilizando tecnologias voltadas ao ecossistema .NET, persistência relacional, conteinerização, testes automatizados e análise contínua da qualidade do código.
+GarageHub was developed using technologies from the .NET ecosystem, relational persistence, containerization, automated testing and continuous code quality analysis.
 
 ### Back-end
 
-- **C#** — linguagem principal utilizada no desenvolvimento da aplicação.
-- **.NET 10** — plataforma utilizada para construção e execução do projeto.
-- **ASP.NET Core** — framework utilizado para disponibilização da API REST.
-- **Swagger / OpenAPI** — documentação e interface para exploração dos endpoints da API. A especificação é gerada pelo `Microsoft.AspNetCore.OpenApi` e exibida pelo Swagger UI (`Swashbuckle.AspNetCore.SwaggerUI`).
+- **C#** — main language used to develop the application.
+- **.NET 10** — platform used to build and run the project.
+- **ASP.NET Core** — framework used to expose the REST API.
+- **Swagger / OpenAPI** — documentation and interface for exploring the API endpoints. The specification is generated by `Microsoft.AspNetCore.OpenApi` and displayed by Swagger UI (`Swashbuckle.AspNetCore.SwaggerUI`).
 
-### Validação
+### Validation
 
-- **FluentValidation** — utilizado nos validadores do domínio para definir as regras de validação das entidades.
-- **Elekto.BrazilianDocuments** — utilizado na validação de CPF e CNPJ.
+- **FluentValidation** — used in the domain validators to define the entities' validation rules.
+- **Elekto.BrazilianDocuments** — used to validate CPF and CNPJ.
 
-### Banco de dados e persistência
+### Database and persistence
 
-- **PostgreSQL** — banco de dados relacional utilizado para persistência das informações.
-- **Npgsql** — driver ADO.NET utilizado para conexão com o PostgreSQL.
-- **Dapper** — micro ORM utilizado para execução das consultas SQL e mapeamento dos dados.
+- **PostgreSQL** — relational database used to persist the information.
+- **Npgsql** — ADO.NET driver used to connect to PostgreSQL.
+- **Dapper** — micro ORM used to run SQL queries and map the data.
 
-### Segurança
+### Security
 
-- **JWT (JSON Web Token)** — utilizado para autenticação e proteção dos endpoints administrativos.
-- **BCrypt** — utilizado para armazenamento e validação segura das senhas dos usuários.
+- **JWT (JSON Web Token)** — used for authentication and to protect the administrative endpoints.
+- **BCrypt** — used to securely store and validate user passwords.
 
-### Testes e cobertura
+### Tests and coverage
 
-- **xUnit** — framework utilizado para implementação dos testes automatizados.
-- **Moq** — biblioteca utilizada para criação de mocks e isolamento das dependências nos testes unitários.
-- **FluentAssertions** — utilizada para tornar as asserções dos testes mais expressivas e legíveis.
-- **Microsoft.AspNetCore.Mvc.Testing** — utilizada nos testes de integração para inicializar a aplicação em ambiente de teste.
-- **Coverlet** — responsável pela coleta e geração das métricas de cobertura de código.
+- **xUnit** — framework used to implement the automated tests.
+- **Moq** — library used to create mocks and isolate dependencies in unit tests.
+- **FluentAssertions** — used to make test assertions more expressive and readable.
+- **Microsoft.AspNetCore.Mvc.Testing** — used in integration tests to start the application in a test environment.
+- **Coverlet** — collects and generates code coverage metrics.
 
-O projeto possui testes unitários e de integração, com cobertura superior ao requisito mínimo de **80% dos domínios críticos**.
+The project has unit and integration tests, with coverage above the minimum requirement of **80% of the critical domains**.
 
-### Containers e orquestração
+### Containers and orchestration
 
-- **Docker** — utilizado para criar uma imagem reproduzível da aplicação.
-- **Docker Compose** — responsável por orquestrar a API, o PostgreSQL e o Mailpit, permitindo inicializar todo o ambiente com um único comando.
-- **Kubernetes** — orquestração da API, do PostgreSQL e do Mailpit, com escalabilidade automática da API.
-- **kind (Kubernetes in Docker)** — cluster Kubernetes local executado em containers Docker.
-- **Kustomize** (embutido no `kubectl`) — composição dos manifestos e geração do Secret a partir de um arquivo não versionado.
-- **metrics-server** — coleta as métricas de CPU e memória utilizadas pelo HPA.
-- **Mailpit** — servidor SMTP de testes que captura e exibe os e-mails de notificação.
+- **Docker** — used to create a reproducible image of the application.
+- **Docker Compose** — orchestrates the API, PostgreSQL and Mailpit, allowing the whole environment to start with a single command.
+- **Kubernetes** — orchestration of the API, PostgreSQL and Mailpit, with autoscaling of the API.
+- **kind (Kubernetes in Docker)** — local Kubernetes cluster running in Docker containers.
+- **Kustomize** (built into `kubectl`) — composition of the manifests and generation of the Secret from an uncommitted file.
+- **metrics-server** — collects the CPU and memory metrics used by the HPA.
+- **Mailpit** — test SMTP server that captures and displays the notification emails.
 
-### Infraestrutura como código
+### Infrastructure as code
 
-- **Terraform** — provisionamento do cluster kind, do metrics-server (via Helm) e da infraestrutura do banco de dados.
+- **Terraform** — provisioning of the kind cluster, the metrics-server (via Helm) and the database infrastructure.
 
-### Qualidade e análise estática
+### Quality and static analysis
 
-- **SonarQube Cloud** — utilizado para análise estática do código, identificação de vulnerabilidades, problemas de confiabilidade, Code Smells, duplicações e acompanhamento da cobertura dos testes.
+- **SonarQube Cloud** — used for static code analysis, identifying vulnerabilities, reliability issues, Code Smells, duplications and tracking test coverage.
 
-A análise final do projeto apresentou **Quality Gate aprovado**, classificação **A em Security, Reliability e Maintainability** e **96,7% de cobertura de código**.
+The project's final analysis showed a **passed Quality Gate**, an **A rating in Security, Reliability and Maintainability** and **96.7% code coverage**.
 
 ### CI/CD
 
-- **GitHub Actions** — automatiza build, testes, cobertura, análise pelo SonarQube Cloud, publicação da imagem Docker e deploy em Kubernetes.
-- **GitHub Container Registry (GHCR)** — registro da imagem Docker da API.
+- **GitHub Actions** — automates build, tests, coverage, SonarQube Cloud analysis, Docker image publishing and deployment to Kubernetes.
+- **GitHub Container Registry (GHCR)** — registry for the API's Docker image.
 
-Os pipelines executados no GitHub validam o projeto a cada alteração: verificam se o código compila, se os testes permanecem válidos, se os critérios de qualidade continuam sendo atendidos e se a aplicação funciona implantada em Kubernetes.
+The pipelines run on GitHub validate the project on every change: they check that the code compiles, that the tests still pass, that the quality criteria are still met and that the application works when deployed to Kubernetes.
 
-### Resumo da stack
+### Stack summary
 
-| Categoria | Tecnologias |
+| Category | Technologies |
 | --- | --- |
-| Linguagem | C# |
-| Plataforma | .NET 10 |
+| Language | C# |
+| Platform | .NET 10 |
 | API | ASP.NET Core |
-| Banco de dados | PostgreSQL |
-| Persistência | Dapper, Npgsql |
-| Autenticação | JWT |
-| Senhas | BCrypt |
-| Documentação da API | Swagger / OpenAPI |
-| Validação | FluentValidation, Elekto.BrazilianDocuments |
-| Testes | xUnit, Moq, FluentAssertions |
-| Testes de integração | Microsoft.AspNetCore.Mvc.Testing |
-| Cobertura | Coverlet |
+| Database | PostgreSQL |
+| Persistence | Dapper, Npgsql |
+| Authentication | JWT |
+| Passwords | BCrypt |
+| API documentation | Swagger / OpenAPI |
+| Validation | FluentValidation, Elekto.BrazilianDocuments |
+| Tests | xUnit, Moq, FluentAssertions |
+| Integration tests | Microsoft.AspNetCore.Mvc.Testing |
+| Coverage | Coverlet |
 | Containers | Docker, Docker Compose |
-| Orquestração | Kubernetes (kind), Kustomize, metrics-server |
-| E-mail (testes) | Mailpit (SMTP) |
-| Infraestrutura como código | Terraform |
-| Registro de imagens | GitHub Container Registry (GHCR) |
-| Qualidade | SonarQube Cloud |
+| Orchestration | Kubernetes (kind), Kustomize, metrics-server |
+| Email (testing) | Mailpit (SMTP) |
+| Infrastructure as code | Terraform |
+| Image registry | GitHub Container Registry (GHCR) |
+| Quality | SonarQube Cloud |
 | CI/CD | GitHub Actions |
 
-## 🌐 API REST e documentação
+## 🌐 REST API and documentation
 
-O GarageHub disponibiliza suas funcionalidades através de uma **API REST**, utilizando os métodos HTTP de acordo com a operação realizada sobre cada recurso.
+GarageHub exposes its features through a **REST API**, using HTTP methods according to the operation performed on each resource.
 
-A API está documentada utilizando **OpenAPI** e pode ser explorada através da interface do **Swagger**, disponível após a inicialização do projeto em:
+The API is documented using **OpenAPI** and can be explored through the **Swagger** interface, available after starting the project at:
 
 ```text
 http://localhost:8080/swagger
 ```
 
-A documentação apresenta as rotas disponíveis, parâmetros, modelos de entrada e saída, códigos de resposta e informações sobre autenticação.
+The documentation shows the available routes, parameters, input and output models, response codes and authentication information.
 
-### Especificação OpenAPI
+### OpenAPI specification
 
-A especificação completa dos endpoints está versionada em [`docs/openapi.json`](docs/openapi.json) (OpenAPI 3.1). O arquivo pode ser consultado sem subir a aplicação e importado em ferramentas como:
+The complete endpoint specification is versioned in [`docs/openapi.json`](docs/openapi.json) (OpenAPI 3.1). The file can be viewed without starting the application and imported into tools such as:
 
-- **Postman:** *Import* → selecione `docs/openapi.json`. É gerada uma coleção com todos os endpoints, agrupados por recurso, e com a autenticação Bearer;
-- **Swagger Editor:** em [editor.swagger.io](https://editor.swagger.io), *File* → *Import file*.
+- **Postman:** *Import* → select `docs/openapi.json`. A collection is generated with all endpoints, grouped by resource, and with Bearer authentication;
+- **Swagger Editor:** at [editor.swagger.io](https://editor.swagger.io), *File* → *Import file*.
 
-O servidor definido no arquivo é `http://localhost:8080`, o endereço do Docker Compose. Para usar o Kubernetes local, troque para `http://localhost:30080`.
+The server defined in the file is `http://localhost:8080`, the Docker Compose address. To use local Kubernetes, change it to `http://localhost:30080`.
 
-A especificação é gerada pela própria API (`Microsoft.AspNetCore.OpenApi`) e servida em `/openapi/v1.json`, o mesmo endereço lido pelo Swagger UI. Para atualizar o arquivo depois de alterar os endpoints, com a API em execução:
+The specification is generated by the API itself (`Microsoft.AspNetCore.OpenApi`) and served at `/openapi/v1.json`, the same address read by Swagger UI. To update the file after changing the endpoints, with the API running:
 
 ```bash
 curl -s http://localhost:8080/openapi/v1.json | PYTHONUTF8=1 python3 -m json.tool --no-ensure-ascii > docs/openapi.json
 ```
 
-### Clientes
+### Customers
 
-Responsável pelo gerenciamento dos clientes da oficina.
+Manages the shop's customers.
 
-| Método | Endpoint | Descrição | Autenticação |
+| Method | Endpoint | Description | Authentication |
 | --- | --- | --- | --- |
-| `GET` | `/api/clientes` | Lista os clientes | JWT |
-| `GET` | `/api/clientes/{id}` | Consulta um cliente pelo ID | JWT |
-| `GET` | `/api/clientes/documento/{documento}` | Consulta um cliente pelo CPF/CNPJ | JWT |
-| `POST` | `/api/clientes` | Cadastra um cliente | JWT |
-| `PUT` | `/api/clientes/{id}` | Atualiza um cliente | JWT |
-| `PATCH` | `/api/clientes/{id}/inativar` | Inativa um cliente | JWT |
+| `GET` | `/api/clientes` | Lists customers | JWT |
+| `GET` | `/api/clientes/{id}` | Gets a customer by ID | JWT |
+| `GET` | `/api/clientes/documento/{documento}` | Gets a customer by CPF/CNPJ | JWT |
+| `POST` | `/api/clientes` | Registers a customer | JWT |
+| `PUT` | `/api/clientes/{id}` | Updates a customer | JWT |
+| `PATCH` | `/api/clientes/{id}/inativar` | Deactivates a customer | JWT |
 
-### Veículos
+### Vehicles
 
-Responsável pelo cadastro e gerenciamento dos veículos associados aos clientes.
+Handles registration and management of the vehicles associated with customers.
 
-| Método | Endpoint | Descrição | Autenticação |
+| Method | Endpoint | Description | Authentication |
 | --- | --- | --- | --- |
-| `GET` | `/api/Veiculos` | Lista os veículos | JWT |
-| `GET` | `/api/Veiculos/{id}` | Consulta um veículo pelo ID | JWT |
-| `GET` | `/api/Veiculos/placa/{placa}` | Consulta um veículo pela placa | JWT |
-| `GET` | `/api/Veiculos/cliente/{clienteId}` | Lista os veículos de um cliente | JWT |
-| `POST` | `/api/Veiculos` | Cadastra um veículo | JWT |
-| `PUT` | `/api/Veiculos/{id}` | Atualiza os dados do veículo | JWT |
-| `PATCH` | `/api/Veiculos/{id}/inativar` | Inativa um veículo | JWT |
+| `GET` | `/api/Veiculos` | Lists vehicles | JWT |
+| `GET` | `/api/Veiculos/{id}` | Gets a vehicle by ID | JWT |
+| `GET` | `/api/Veiculos/placa/{placa}` | Gets a vehicle by license plate | JWT |
+| `GET` | `/api/Veiculos/cliente/{clienteId}` | Lists a customer's vehicles | JWT |
+| `POST` | `/api/Veiculos` | Registers a vehicle | JWT |
+| `PUT` | `/api/Veiculos/{id}` | Updates the vehicle's data | JWT |
+| `PATCH` | `/api/Veiculos/{id}/inativar` | Deactivates a vehicle | JWT |
 
-### Serviços
+### Services
 
-Responsável pelo catálogo de serviços oferecidos pela oficina.
+Manages the catalog of services offered by the shop.
 
-| Método | Endpoint | Descrição | Autenticação |
+| Method | Endpoint | Description | Authentication |
 | --- | --- | --- | --- |
-| `GET` | `/api/Servicos` | Lista os serviços | JWT |
-| `GET` | `/api/Servicos/{id}` | Consulta um serviço pelo ID | JWT |
-| `GET` | `/api/Servicos/codigo/{codigoInterno}` | Consulta pelo código interno | JWT |
-| `POST` | `/api/Servicos` | Cadastra um serviço | JWT |
-| `PUT` | `/api/Servicos/{id}` | Atualiza um serviço | JWT |
-| `PATCH` | `/api/Servicos/{id}/preco` | Altera o preço do serviço | JWT |
-| `PATCH` | `/api/Servicos/{id}/inativar` | Inativa um serviço | JWT |
-| `PATCH` | `/api/Servicos/{id}/ativar` | Reativa um serviço | JWT |
-| `GET` | `/api/Servicos/tempo-medio` | Consulta o tempo médio de execução dos serviços | JWT |
+| `GET` | `/api/Servicos` | Lists services | JWT |
+| `GET` | `/api/Servicos/{id}` | Gets a service by ID | JWT |
+| `GET` | `/api/Servicos/codigo/{codigoInterno}` | Gets by internal code | JWT |
+| `POST` | `/api/Servicos` | Registers a service | JWT |
+| `PUT` | `/api/Servicos/{id}` | Updates a service | JWT |
+| `PATCH` | `/api/Servicos/{id}/preco` | Changes the service's price | JWT |
+| `PATCH` | `/api/Servicos/{id}/inativar` | Deactivates a service | JWT |
+| `PATCH` | `/api/Servicos/{id}/ativar` | Reactivates a service | JWT |
+| `GET` | `/api/Servicos/tempo-medio` | Gets the average execution time of services | JWT |
 
-### Peças, insumos e estoque
+### Parts, supplies and inventory
 
-Os itens de estoque representam as peças e os insumos utilizados pela oficina.
+Inventory items represent the parts and supplies used by the shop.
 
-| Método | Endpoint | Descrição | Autenticação |
+| Method | Endpoint | Description | Authentication |
 | --- | --- | --- | --- |
-| `GET` | `/api/ItensEstoque` | Lista os itens de estoque | JWT |
-| `GET` | `/api/ItensEstoque/{id}` | Consulta um item pelo ID | JWT |
-| `GET` | `/api/ItensEstoque/codigo/{codigoInterno}` | Consulta pelo código interno | JWT |
-| `POST` | `/api/ItensEstoque` | Cadastra uma peça ou insumo | JWT |
-| `PUT` | `/api/ItensEstoque/{id}` | Atualiza um item | JWT |
-| `PATCH` | `/api/ItensEstoque/{id}/adicionar-estoque` | Adiciona quantidade ao estoque | JWT |
-| `PATCH` | `/api/ItensEstoque/{id}/remover-estoque` | Remove quantidade do estoque | JWT |
-| `PATCH` | `/api/ItensEstoque/{id}/preco` | Altera o preço do item | JWT |
-| `PATCH` | `/api/ItensEstoque/{id}/inativar` | Inativa um item | JWT |
+| `GET` | `/api/ItensEstoque` | Lists inventory items | JWT |
+| `GET` | `/api/ItensEstoque/{id}` | Gets an item by ID | JWT |
+| `GET` | `/api/ItensEstoque/codigo/{codigoInterno}` | Gets by internal code | JWT |
+| `POST` | `/api/ItensEstoque` | Registers a part or supply | JWT |
+| `PUT` | `/api/ItensEstoque/{id}` | Updates an item | JWT |
+| `PATCH` | `/api/ItensEstoque/{id}/adicionar-estoque` | Adds quantity to stock | JWT |
+| `PATCH` | `/api/ItensEstoque/{id}/remover-estoque` | Removes quantity from stock | JWT |
+| `PATCH` | `/api/ItensEstoque/{id}/preco` | Changes the item's price | JWT |
+| `PATCH` | `/api/ItensEstoque/{id}/inativar` | Deactivates an item | JWT |
 
-### Orçamentos
+### Quotes
 
-Responsável pelo fluxo de elaboração, envio e decisão sobre os orçamentos.
+Handles the flow of preparing, sending and deciding on quotes.
 
-| Método | Endpoint | Descrição | Autenticação |
+| Method | Endpoint | Description | Authentication |
 | --- | --- | --- | --- |
-| `GET` | `/api/Orcamentos` | Lista os orçamentos | JWT |
-| `GET` | `/api/Orcamentos/{id}` | Consulta os detalhes de um orçamento | JWT |
-| `GET` | `/api/Orcamentos/cliente/{clienteId}` | Consulta os orçamentos de um cliente | JWT |
-| `GET` | `/api/Orcamentos/pendentes` | Lista os orçamentos pendentes: aguardando cliente e, em seguida, em elaboração (mais antigos primeiro) | JWT |
-| `GET` | `/api/Orcamentos/status/{status}` | Lista os orçamentos do status informado (ex.: `Aprovado`), mais antigos primeiro | JWT |
-| `POST` | `/api/Orcamentos` | Cria um orçamento | JWT |
-| `POST` | `/api/Orcamentos/{id}/itens` | Adiciona um item ao orçamento | JWT |
-| `DELETE` | `/api/Orcamentos/{id}/itens/{itemId}` | Remove um item do orçamento | JWT |
-| `PATCH` | `/api/Orcamentos/{id}/itens/{itemId}/quantidade` | Altera a quantidade de um item | JWT |
-| `PATCH` | `/api/Orcamentos/{id}/itens/{itemId}/valor` | Altera o valor unitário de um item | JWT |
-| `PATCH` | `/api/Orcamentos/{id}/desconto` | Aplica desconto ao orçamento | JWT |
-| `PATCH` | `/api/Orcamentos/{id}/status` | Altera o status do orçamento (envio para o cliente ou cancelamento) | JWT |
-| `POST` | `/api/Orcamentos/{id}/aguardando-cliente` | Envia o orçamento para decisão do cliente | JWT |
-| `POST` | `/api/Orcamentos/{id}/aprovar` | Aprova o orçamento | Não |
-| `POST` | `/api/Orcamentos/{id}/rejeitar` | Rejeita o orçamento | Não |
-| `POST` | `/api/Orcamentos/{id}/cancelar` | Cancela o orçamento | JWT |
+| `GET` | `/api/Orcamentos` | Lists quotes | JWT |
+| `GET` | `/api/Orcamentos/{id}` | Gets the details of a quote | JWT |
+| `GET` | `/api/Orcamentos/cliente/{clienteId}` | Gets a customer's quotes | JWT |
+| `GET` | `/api/Orcamentos/pendentes` | Lists pending quotes: awaiting the customer, then in preparation (oldest first) | JWT |
+| `GET` | `/api/Orcamentos/status/{status}` | Lists quotes with the given status (e.g. `Aprovado`), oldest first | JWT |
+| `POST` | `/api/Orcamentos` | Creates a quote | JWT |
+| `POST` | `/api/Orcamentos/{id}/itens` | Adds an item to the quote | JWT |
+| `DELETE` | `/api/Orcamentos/{id}/itens/{itemId}` | Removes an item from the quote | JWT |
+| `PATCH` | `/api/Orcamentos/{id}/itens/{itemId}/quantidade` | Changes an item's quantity | JWT |
+| `PATCH` | `/api/Orcamentos/{id}/itens/{itemId}/valor` | Changes an item's unit price | JWT |
+| `PATCH` | `/api/Orcamentos/{id}/desconto` | Applies a discount to the quote | JWT |
+| `PATCH` | `/api/Orcamentos/{id}/status` | Changes the quote's status (sending to the customer or cancellation) | JWT |
+| `POST` | `/api/Orcamentos/{id}/aguardando-cliente` | Sends the quote for the customer's decision | JWT |
+| `POST` | `/api/Orcamentos/{id}/aprovar` | Approves the quote | No |
+| `POST` | `/api/Orcamentos/{id}/rejeitar` | Rejects the quote | No |
+| `POST` | `/api/Orcamentos/{id}/cancelar` | Cancels the quote | JWT |
 
-A aprovação do orçamento gera automaticamente a Ordem de Serviço correspondente.
+Approving the quote automatically generates the corresponding Service Order.
 
-### Ordens de Serviço
+### Service Orders
 
-Responsável pelo acompanhamento da execução dos serviços após a aprovação do orçamento.
+Handles tracking of service execution after the quote is approved.
 
-| Método | Endpoint | Descrição | Autenticação |
+| Method | Endpoint | Description | Authentication |
 | --- | --- | --- | --- |
-| `GET` | `/api/OrdensServico` | Lista as Ordens de Serviço | JWT |
-| `POST` | `/api/OrdensServico` | Abre uma Ordem de Serviço informando cliente, veículo, serviços e peças | JWT |
-| `GET` | `/api/OrdensServico/{id}` | Consulta uma Ordem de Serviço | JWT |
-| `GET` | `/api/OrdensServico/{id}/status` | Consulta o status atual de uma Ordem de Serviço | JWT |
-| `GET` | `/api/OrdensServico/em-andamento` | Lista as Ordens de Serviço em andamento: em execução e, em seguida, aguardando execução (mais antigas primeiro) | JWT |
-| `GET` | `/api/OrdensServico/acompanhamento/{placa}` | Acompanha a OS mais recente de um veículo pela placa | Não |
-| `PATCH` | `/api/OrdensServico/{id}/servicos/{ordemServicoServicoId}/status` | Altera o status de um serviço da OS e recalcula o status da OS | JWT |
-| `POST` | `/api/OrdensServico/{id}/entregar` | Marca uma OS finalizada como entregue | JWT |
-| `GET` | `/api/OrdensServico/tempo-medio` | Consulta o tempo médio das OS finalizadas e o tempo de execução de cada uma | JWT |
+| `GET` | `/api/OrdensServico` | Lists Service Orders | JWT |
+| `POST` | `/api/OrdensServico` | Opens a Service Order with the given customer, vehicle, services and parts | JWT |
+| `GET` | `/api/OrdensServico/{id}` | Gets a Service Order | JWT |
+| `GET` | `/api/OrdensServico/{id}/status` | Gets the current status of a Service Order | JWT |
+| `GET` | `/api/OrdensServico/em-andamento` | Lists ongoing Service Orders: in progress, then awaiting execution (oldest first) | JWT |
+| `GET` | `/api/OrdensServico/acompanhamento/{placa}` | Tracks a vehicle's most recent SO by license plate | No |
+| `PATCH` | `/api/OrdensServico/{id}/servicos/{ordemServicoServicoId}/status` | Changes the status of an SO service and recalculates the SO status | JWT |
+| `POST` | `/api/OrdensServico/{id}/entregar` | Marks a completed SO as delivered | JWT |
+| `GET` | `/api/OrdensServico/tempo-medio` | Gets the average time of completed SOs and the execution time of each one | JWT |
 
-A Ordem de Serviço também disponibiliza operações responsáveis pela evolução dos serviços durante a execução, respeitando as transições de estado definidas pelo domínio.
+The Service Order also provides operations for advancing the services during execution, following the state transitions defined by the domain.
 
-### Autenticação
+### Authentication
 
-A autenticação administrativa é realizada pelo endpoint:
+Administrative authentication is performed through the endpoint:
 
-| Método | Endpoint | Descrição | Autenticação |
+| Method | Endpoint | Description | Authentication |
 | --- | --- | --- | --- |
-| `POST` | `/api/Auth/login` | Autentica o usuário e retorna um token JWT | Não |
+| `POST` | `/api/Auth/login` | Authenticates the user and returns a JWT token | No |
 
-O token retornado deve ser utilizado nas operações administrativas protegidas.
+The returned token must be used in the protected administrative operations.
 
 ### Health checks
 
-A API disponibiliza dois endpoints de verificação de saúde, que não exigem autenticação:
+The API provides two health check endpoints, which do not require authentication:
 
-| Método | Endpoint | Descrição | Autenticação |
+| Method | Endpoint | Description | Authentication |
 | --- | --- | --- | --- |
-| `GET` | `/health/live` | Liveness: indica que a API está em execução e respondendo | Não |
-| `GET` | `/health/ready` | Readiness: indica que a API está pronta para receber requisições, com o banco de dados acessível | Não |
+| `GET` | `/health/live` | Liveness: indicates that the API is running and responding | No |
+| `GET` | `/health/ready` | Readiness: indicates that the API is ready to receive requests, with the database reachable | No |
 
-Os dois retornam `Healthy` quando a verificação é bem-sucedida.
+Both return `Healthy` when the check succeeds.
 
 ```text
 Docker Compose:    http://localhost:8080/health/live
                    http://localhost:8080/health/ready
-Kubernetes local:  http://localhost:30080/health/live
+Local Kubernetes:  http://localhost:30080/health/live
                    http://localhost:30080/health/ready
 ```
 
-### Códigos HTTP
+### HTTP status codes
 
-A API utiliza códigos HTTP para representar o resultado das operações. Entre os principais estão:
+The API uses HTTP status codes to represent the outcome of operations. The main ones are:
 
-| Código | Significado |
+| Code | Meaning |
 | --- | --- |
-| `200 OK` | Operação realizada com sucesso |
-| `201 Created` | Recurso criado com sucesso |
-| `204 No Content` | Operação realizada sem conteúdo de retorno |
-| `400 Bad Request` | Requisição inválida ou violação de uma regra de negócio |
-| `401 Unauthorized` | Autenticação ausente ou inválida |
-| `404 Not Found` | Recurso não encontrado |
-| `500 Internal Server Error` | Erro inesperado durante o processamento |
+| `200 OK` | Operation completed successfully |
+| `201 Created` | Resource created successfully |
+| `204 No Content` | Operation completed with no response body |
+| `400 Bad Request` | Invalid request or business rule violation |
+| `401 Unauthorized` | Missing or invalid authentication |
+| `404 Not Found` | Resource not found |
+| `500 Internal Server Error` | Unexpected error during processing |
 
-Os contratos completos, schemas dos DTOs, parâmetros, respostas e operações disponíveis podem ser consultados diretamente através do Swagger/OpenAPI da aplicação.
+The complete contracts, DTO schemas, parameters, responses and available operations can be found directly in the application's Swagger/OpenAPI.
 
-## 🛡️ Segurança e validações
+## 🛡️ Security and validation
 
-A segurança do GarageHub foi considerada tanto no controle de acesso à API quanto na validação dos dados recebidos e na proteção das regras de negócio.
+GarageHub's security was considered both in controlling access to the API and in validating the incoming data and protecting the business rules.
 
-### Autenticação JWT
+### JWT authentication
 
-As operações administrativas são protegidas utilizando **JSON Web Token (JWT)**.
+Administrative operations are protected using **JSON Web Token (JWT)**.
 
-Após a autenticação, o token identifica o usuário responsável pela requisição e permite o acesso aos recursos protegidos da aplicação.
+After authentication, the token identifies the user making the request and grants access to the application's protected resources.
 
-A validação do JWT considera:
+JWT validation considers:
 
-- Assinatura do token;
-- Emissor (`Issuer`);
-- Destinatário (`Audience`);
-- Tempo de validade;
-- Identificação do usuário autenticado.
+- Token signature;
+- Issuer (`Issuer`);
+- Audience (`Audience`);
+- Expiration;
+- Identification of the authenticated user.
 
-A aplicação utiliza o usuário identificado pelo token também para registrar informações de criação e alteração das entidades.
+The application also uses the user identified by the token to record creation and modification information for the entities.
 
-### Validação dos dados
+### Data validation
 
-Os dados recebidos pela aplicação são validados antes de serem utilizados nos fluxos de negócio.
+The data received by the application is validated before it is used in the business flows.
 
-Entre as validações implementadas estão:
+The implemented validations include:
 
-- Validação de CPF;
-- Validação de CNPJ;
-- Validação de placa de veículo;
-- Validação dos dados de endereço;
-- Campos obrigatórios;
-- Valores monetários válidos;
-- Quantidades válidas;
-- Consistência dos dados das entidades.
+- CPF validation;
+- CNPJ validation;
+- Vehicle license plate validation;
+- Address data validation;
+- Required fields;
+- Valid monetary values;
+- Valid quantities;
+- Consistency of the entities' data.
 
-Além da validação estrutural dos dados, as próprias entidades protegem suas invariantes e impedem operações incompatíveis com seu estado atual.
+Beyond structural data validation, the entities themselves protect their invariants and prevent operations incompatible with their current state.
 
-### Proteção das regras de negócio
+### Protecting the business rules
 
-As regras críticas não dependem apenas dos dados enviados pelo cliente da API.
+Critical rules do not depend only on the data sent by the API client.
 
-O domínio é responsável por impedir operações inválidas, como:
+The domain is responsible for preventing invalid operations, such as:
 
-- Estoque negativo;
-- Finalização de um serviço que ainda não foi iniciado;
-- Alterações inválidas de status;
-- Operações incompatíveis com um orçamento já finalizado;
-- Inclusão de itens inválidos nos fluxos;
-- Transições inconsistentes durante a execução da Ordem de Serviço.
+- Negative stock;
+- Completing a service that has not been started;
+- Invalid status changes;
+- Operations incompatible with a quote that has already been closed;
+- Adding invalid items to the flows;
+- Inconsistent transitions during Service Order execution.
 
-Essa abordagem evita que uma regra importante possa ser ignorada simplesmente utilizando diretamente outro endpoint da aplicação.
+This approach prevents an important rule from being bypassed simply by calling another endpoint of the application directly.
 
-### Tratamento global de exceções
+### Global exception handling
 
-A API possui um middleware responsável por centralizar o tratamento das exceções geradas durante as requisições.
+The API has a middleware that centralizes the handling of exceptions raised during requests.
 
-Com isso, erros de domínio e erros inesperados podem ser tratados de maneira padronizada, evitando a duplicação de tratamento em cada controller e reduzindo a exposição desnecessária de detalhes internos da aplicação.
+This allows domain errors and unexpected errors to be handled in a standardized way, avoiding duplicated handling in each controller and reducing unnecessary exposure of internal application details.
 
-### Gestão de secrets
+### Secret management
 
-Nenhuma credencial dos ambientes Kubernetes e CI/CD é versionada no repositório:
+No credentials for the Kubernetes and CI/CD environments are committed to the repository:
 
-| Ambiente | Origem dos secrets |
+| Environment | Source of the secrets |
 | --- | --- |
-| Docker Compose | Arquivo `.env` (ignorado pelo Git). Sem ele, são usados valores padrão de desenvolvimento |
-| Kubernetes local | Arquivo `k8s/secrets.env` (ignorado pelo Git), convertido no Secret `garagehub-secrets` pelo `secretGenerator` do kustomize |
-| CI/CD | GitHub Secrets `POSTGRES_PASSWORD` e `JWT_KEY`, mascarados automaticamente nos logs |
+| Docker Compose | `.env` file (ignored by Git). Without it, default development values are used |
+| Local Kubernetes | `k8s/secrets.env` file (ignored by Git), converted into the `garagehub-secrets` Secret by kustomize's `secretGenerator` |
+| CI/CD | GitHub Secrets `POSTGRES_PASSWORD` and `JWT_KEY`, automatically masked in the logs |
 
-Os modelos `.env.example` e `k8s/secrets.env.example` contêm apenas valores fictícios. O state do Terraform e o kubeconfig também são ignorados pelo Git, pois contêm credenciais de acesso ao cluster.
+The `.env.example` and `k8s/secrets.env.example` templates contain only dummy values. The Terraform state and the kubeconfig are also ignored by Git, since they contain cluster access credentials.
 
-No Kubernetes:
+On Kubernetes:
 
-- A connection string é montada a partir do Secret, para que a senha do banco exista em um único lugar;
-- A API é executada no ambiente `Production`, que não possui connection string padrão: se a configuração estiver ausente, a aplicação falha na inicialização em vez de utilizar credenciais de desenvolvimento;
-- O container é executado com usuário não privilegiado (`runAsNonRoot`, UID 1654) e sem escalonamento de privilégios;
-- O PostgreSQL não é exposto fora do cluster.
+- The connection string is built from the Secret, so the database password exists in a single place;
+- The API runs in the `Production` environment, which has no default connection string: if the configuration is missing, the application fails at startup instead of using development credentials;
+- The container runs as an unprivileged user (`runAsNonRoot`, UID 1654) and without privilege escalation;
+- PostgreSQL is not exposed outside the cluster.
 
-> Secrets do Kubernetes são apenas codificados em base64, e não criptografados. Em produção, seria recomendável habilitar a criptografia em repouso do etcd ou utilizar um gerenciador de secrets externo.
+> Kubernetes Secrets are only base64-encoded, not encrypted. In production, it would be advisable to enable etcd encryption at rest or use an external secret manager.
 
-### Análise de segurança
+### Security analysis
 
-O código também é submetido à análise estática utilizando **SonarQube Cloud**.
+The code is also subjected to static analysis using **SonarQube Cloud**.
 
-Durante o desenvolvimento, os apontamentos de segurança foram revisados e, quando aplicável, corrigidos.
+During development, the security findings were reviewed and, where applicable, fixed.
 
-Alguns apontamentos relacionados a credenciais utilizadas exclusivamente no ambiente acadêmico e local foram classificados como aceitos após análise. Essas decisões são específicas para este MVP e não representam a abordagem recomendada para produção.
+Some findings related to credentials used exclusively in the academic and local environment were marked as accepted after analysis. These decisions are specific to this MVP and do not represent the recommended approach for production.
 
-Em um ambiente produtivo, secrets, senhas, chaves JWT e strings de conexão seriam armazenados utilizando mecanismos apropriados de gerenciamento de secrets e variáveis de ambiente.
+In a production environment, secrets, passwords, JWT keys and connection strings would be stored using appropriate secret management mechanisms and environment variables.
 
 ## 🐳 Docker
 
-O GarageHub utiliza **Docker** para fornecer um ambiente reproduzível e simplificar a execução local da aplicação. A mesma imagem é utilizada pelo Docker Compose, pelo cluster Kubernetes local e pelo pipeline de CI/CD.
+GarageHub uses **Docker** to provide a reproducible environment and simplify running the application locally. The same image is used by Docker Compose, by the local Kubernetes cluster and by the CI/CD pipeline.
 
 ### Dockerfile
 
-O `Dockerfile` é responsável pela construção da imagem da API.
+The `Dockerfile` builds the API image.
 
-A construção utiliza múltiplos estágios, separando o ambiente utilizado para compilação do ambiente final responsável pela execução da aplicação.
+The build uses multiple stages, separating the build environment from the final environment that runs the application.
 
-De forma geral, o processo realiza:
+In general, the process:
 
-1. Cópia apenas dos arquivos de projeto (`.csproj`) e restauração das dependências da API. Essa camada é reaproveitada do cache enquanto as dependências não mudam;
-2. Cópia do código-fonte, compilação e publicação da aplicação;
-3. Criação da imagem final utilizando apenas o runtime do ASP.NET Core;
-4. Execução da API na porta 8080 com usuário não privilegiado.
+1. Copies only the project files (`.csproj`) and restores the API's dependencies. This layer is reused from the cache as long as the dependencies don't change;
+2. Copies the source code, compiles and publishes the application;
+3. Creates the final image using only the ASP.NET Core runtime;
+4. Runs the API on port 8080 with an unprivileged user.
 
-Como melhoria de segurança identificada durante a análise do SonarQube Cloud, a aplicação no container final é executada utilizando um **usuário não privilegiado**, evitando a execução da API como `root`. O usuário é referenciado pelo UID numérico (`$APP_UID`), o que permite ao Kubernetes validar a política `runAsNonRoot`.
+As a security improvement identified during the SonarQube Cloud analysis, the application in the final container runs as an **unprivileged user**, avoiding running the API as `root`. The user is referenced by its numeric UID (`$APP_UID`), which allows Kubernetes to validate the `runAsNonRoot` policy.
 
-O `.dockerignore` mantém fora da imagem os testes, a documentação, os manifestos e scripts de infraestrutura e os arquivos `.env`.
+`.dockerignore` keeps the tests, documentation, infrastructure manifests and scripts, and `.env` files out of the image.
 
 ### Docker Compose
 
-O `docker-compose.yml` é responsável pela orquestração do ambiente de desenvolvimento.
+`docker-compose.yml` orchestrates the development environment.
 
-O ambiente contém:
+The environment contains:
 
-- Container da API GarageHub;
-- Container PostgreSQL, com healthcheck (`pg_isready`);
-- Container Mailpit, que recebe os e-mails da API (SMTP na porta 1025 e interface em `http://localhost:8025`);
-- Rede utilizada para comunicação entre os serviços;
-- Volume para persistência dos dados;
-- Configurações necessárias para conexão da API com o banco.
+- GarageHub API container;
+- PostgreSQL container, with a healthcheck (`pg_isready`);
+- Mailpit container, which receives the API's emails (SMTP on port 1025 and interface at `http://localhost:8025`);
+- Network used for communication between the services;
+- Volume for data persistence;
+- Settings needed for the API to connect to the database.
 
-A API só é iniciada depois que o PostgreSQL está pronto para receber conexões. A senha do banco e a chave JWT são lidas do arquivo `.env`, com valores padrão de desenvolvimento quando ele não existe.
+The API only starts after PostgreSQL is ready to accept connections. The database password and the JWT key are read from the `.env` file, with default development values when it doesn't exist.
 
-### Inicialização do banco
+### Database initialization
 
-Durante a primeira criação do container PostgreSQL, os scripts versionados no projeto são utilizados para preparar automaticamente o ambiente.
+The first time the PostgreSQL container is created, the scripts versioned in the project are used to prepare the environment automatically.
 
 ```text
 01-schema.sql
 02-seed.sql
 ```
 
-O primeiro cria a estrutura do banco e o segundo adiciona os dados iniciais necessários para utilização da aplicação.
+The first creates the database structure and the second adds the initial data needed to use the application.
 
-### Persistência
+### Persistence
 
-O PostgreSQL utiliza volume Docker para que os dados sejam preservados mesmo quando os containers forem interrompidos.
+PostgreSQL uses a Docker volume so that the data is preserved even when the containers are stopped.
 
-O comando `docker compose down` remove os containers, mas mantém os dados persistidos. Para recriar completamente o ambiente, incluindo o banco:
+The `docker compose down` command removes the containers but keeps the persisted data. To fully recreate the environment, including the database:
 
 ```bash
 docker compose down -v
 docker compose up --build
 ```
 
-O uso de `-v` remove os volumes e, consequentemente, os dados armazenados anteriormente.
+Using `-v` removes the volumes and, consequently, the previously stored data.
 
-## 🧭 Arquitetura da infraestrutura
+## 🧭 Infrastructure architecture
 
-A infraestrutura da Fase 2 é dividida em duas camadas com responsabilidades separadas:
+The Phase 2 infrastructure is split into two layers with separate responsibilities:
 
-- **Terraform (`infra/`)** provisiona a plataforma: o cluster Kubernetes, o metrics-server e a infraestrutura do banco de dados;
-- **Manifestos (`k8s/`)** descrevem as cargas de trabalho: a API, o PostgreSQL, o Mailpit, seus Services, configurações, secrets e o escalonamento automático.
+- **Terraform (`infra/`)** provisions the platform: the Kubernetes cluster, the metrics-server and the database infrastructure;
+- **Manifests (`k8s/`)** describe the workloads: the API, PostgreSQL, Mailpit, their Services, configuration, secrets and autoscaling.
 
-### Diagrama da infraestrutura provisionada
+### Provisioned infrastructure diagram
 
 ```mermaid
 flowchart TB
-    cliente["Cliente HTTP<br/>localhost:30080"]
+    cliente["HTTP client<br/>localhost:30080"]
 
-    subgraph host["Host com Docker (WSL 2 local ou runner do GitHub Actions)"]
-        subgraph kind["Cluster kind 'garagehub' (Terraform) · 1 control-plane + 1 worker"]
+    subgraph host["Host with Docker (local WSL 2 or GitHub Actions runner)"]
+        subgraph kind["kind cluster 'garagehub' (Terraform) · 1 control-plane + 1 worker"]
             subgraph kube["Namespace kube-system"]
                 ms["metrics-server<br/>(Helm · Terraform)"]
             end
 
             subgraph ns["Namespace garagehub (Terraform)"]
                 svcapi["Service garagehub-api<br/>NodePort 30080"]
-                hpa["HPA garagehub-api<br/>CPU 60% · memória 80% · 1 a 5 réplicas"]
-                dep["Deployment garagehub-api<br/>pods da API (.NET 10)"]
+                hpa["HPA garagehub-api<br/>CPU 60% · memory 80% · 1 to 5 replicas"]
+                dep["Deployment garagehub-api<br/>API pods (.NET 10)"]
                 cm["ConfigMap<br/>garagehub-config"]
                 sec["Secret<br/>garagehub-secrets"]
                 svcdb["Service garagehub-db<br/>headless · 5432"]
@@ -1402,64 +1402,64 @@ flowchart TB
     cm --> dep
     sec --> dep
     sec --> sts
-    dep -. e-mails .-> svcmail
+    dep -. emails .-> svcmail
     svcmail --> mail
-    ms -. métricas .-> hpa
-    hpa -. escala .-> dep
+    ms -. metrics .-> hpa
+    hpa -. scales .-> dep
 ```
 
-Os recursos marcados com **(Terraform)** são criados por `infra/`. Os demais são criados pelos manifestos de `k8s/`.
+Resources marked **(Terraform)** are created by `infra/`. The others are created by the manifests in `k8s/`.
 
-### Fluxo de uma requisição
+### Request flow
 
-1. O cliente acessa `http://localhost:30080`. A porta é publicada no host pelo nó do kind e, no Windows, encaminhada pelo WSL 2.
-2. O Service `garagehub-api` (NodePort) distribui a requisição entre os pods prontos da API.
-3. A API acessa o PostgreSQL pelo Service headless `garagehub-db`.
-4. Os dados ficam no volume persistente do StatefulSet, que sobrevive à recriação do pod do banco.
-5. Quando o status de uma Ordem de Serviço muda, a API envia o e-mail de notificação ao Mailpit pelo Service `garagehub-mailpit`.
-6. O HPA consulta as métricas do metrics-server e ajusta o número de réplicas da API conforme a carga.
+1. The client accesses `http://localhost:30080`. The port is published on the host by the kind node and, on Windows, forwarded by WSL 2.
+2. The `garagehub-api` Service (NodePort) distributes the request across the ready API pods.
+3. The API reaches PostgreSQL through the headless `garagehub-db` Service.
+4. The data lives in the StatefulSet's persistent volume, which survives recreation of the database pod.
+5. When a Service Order's status changes, the API sends the notification email to Mailpit through the `garagehub-mailpit` Service.
+6. The HPA reads the metrics from the metrics-server and adjusts the number of API replicas according to the load.
 
-## 🧱 Infraestrutura com Terraform
+## 🧱 Infrastructure with Terraform
 
-O diretório `infra/` provisiona um cluster Kubernetes local com **kind** (Kubernetes in Docker), em que cada nó do cluster é um container Docker. A solução é gratuita, executa inteiramente na máquina local e é a mesma utilizada pelo pipeline de CI/CD, que cria um cluster idêntico no runner do GitHub Actions.
+The `infra/` directory provisions a local Kubernetes cluster with **kind** (Kubernetes in Docker), in which each cluster node is a Docker container. The solution is free, runs entirely on the local machine and is the same one used by the CI/CD pipeline, which creates an identical cluster on the GitHub Actions runner.
 
-### Recursos provisionados
+### Provisioned resources
 
-| Recurso | Arquivo | Descrição |
+| Resource | File | Description |
 | --- | --- | --- |
-| `kind_cluster.this` | `cluster.tf` | Cluster `garagehub` com 1 nó control-plane e 1 worker (Kubernetes v1.35). Publica o NodePort 30080 no host |
-| `helm_release.metrics_server` | `metrics-server.tf` | metrics-server (chart 3.14.0), que fornece as métricas de CPU e memória para o HPA |
-| `kubernetes_namespace_v1.garagehub` | `database.tf` | Namespace da aplicação e do banco de dados |
-| `kubernetes_storage_class_v1.database` | `database.tf` | StorageClass `garagehub-db` para o volume do PostgreSQL, com política `Retain` |
-| `kubernetes_config_map_v1.database_init` | `database.tf` | ConfigMap `garagehub-db-init` com os scripts `01-schema.sql` e `02-seed.sql`, lidos diretamente de `src/Infrastructure/Database/` |
+| `kind_cluster.this` | `cluster.tf` | `garagehub` cluster with 1 control-plane node and 1 worker (Kubernetes v1.35). Publishes NodePort 30080 on the host |
+| `helm_release.metrics_server` | `metrics-server.tf` | metrics-server (chart 3.14.0), which provides CPU and memory metrics to the HPA |
+| `kubernetes_namespace_v1.garagehub` | `database.tf` | Namespace for the application and the database |
+| `kubernetes_storage_class_v1.database` | `database.tf` | `garagehub-db` StorageClass for the PostgreSQL volume, with a `Retain` policy |
+| `kubernetes_config_map_v1.database_init` | `database.tf` | `garagehub-db-init` ConfigMap with the `01-schema.sql` and `02-seed.sql` scripts, read directly from `src/Infrastructure/Database/` |
 
-Providers utilizados: `tehcyx/kind` 0.11, `hashicorp/kubernetes` 3.3 e `hashicorp/helm` 3.3, com versões registradas no `.terraform.lock.hcl`.
+Providers used: `tehcyx/kind` 0.11, `hashicorp/kubernetes` 3.3 and `hashicorp/helm` 3.3, with versions recorded in `.terraform.lock.hcl`.
 
-### Variáveis
+### Variables
 
-| Variável | Padrão | Descrição |
+| Variable | Default | Description |
 | --- | --- | --- |
-| `cluster_name` | `garagehub` | Nome do cluster. O contexto do kubectl será `kind-<cluster_name>` |
-| `node_image` | `kindest/node:v1.35.0` (fixada por digest) | Imagem dos nós (versão do Kubernetes) |
-| `worker_count` | `1` | Quantidade de nós worker |
-| `api_node_port` | `30080` | Porta da API publicada no host |
-| `namespace` | `garagehub` | Namespace da aplicação |
-| `metrics_server_chart_version` | `3.14.0` | Versão do chart do metrics-server |
+| `cluster_name` | `garagehub` | Cluster name. The kubectl context will be `kind-<cluster_name>` |
+| `node_image` | `kindest/node:v1.35.0` (pinned by digest) | Node image (Kubernetes version) |
+| `worker_count` | `1` | Number of worker nodes |
+| `api_node_port` | `30080` | API port published on the host |
+| `namespace` | `garagehub` | Application namespace |
+| `metrics_server_chart_version` | `3.14.0` | metrics-server chart version |
 
-Nenhuma variável é obrigatória. Para alterar os valores, copie `infra/terraform.tfvars.example` para `infra/terraform.tfvars`.
+No variable is required. To change the values, copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars`.
 
-### Pré-requisitos
+### Prerequisites
 
-O ambiente de referência é **Windows com WSL 2 (Ubuntu)** e Docker Engine instalado no WSL. Os mesmos comandos funcionam em Linux e macOS com Docker.
+The reference environment is **Windows with WSL 2 (Ubuntu)** and Docker Engine installed in WSL. The same commands work on Linux and macOS with Docker.
 
-| Ferramenta | Versão utilizada | Uso |
+| Tool | Version used | Purpose |
 | --- | --- | --- |
-| Docker | 29 | Execução dos nós do cluster e build da imagem |
-| Terraform | 1.16 | Provisionamento da infraestrutura |
-| kubectl | 1.37 | Aplicação dos manifestos e operação do cluster |
-| kind | 0.33 | Carga da imagem local no cluster (`kind load`) |
+| Docker | 29 | Running the cluster nodes and building the image |
+| Terraform | 1.16 | Provisioning the infrastructure |
+| kubectl | 1.37 | Applying the manifests and operating the cluster |
+| kind | 0.33 | Loading the local image into the cluster (`kind load`) |
 
-Instalação no WSL sem permissão de administrador, em `~/.local/bin`, com verificação dos checksums oficiais:
+Installation in WSL without administrator permissions, into `~/.local/bin`, verifying the official checksums:
 
 ```bash
 mkdir -p ~/.local/bin && cd "$(mktemp -d)"
@@ -1483,170 +1483,170 @@ python3 -m zipfile -e terraform_1.16.6_linux_amd64.zip .
 install -m 0755 kubectl kind terraform ~/.local/bin/
 ```
 
-Abra um novo terminal para que `~/.local/bin` seja incluído no `PATH` e confira com `terraform -version`, `kubectl version --client` e `kind version`.
+Open a new terminal so that `~/.local/bin` is added to the `PATH`, and check with `terraform -version`, `kubectl version --client` and `kind version`.
 
-### Comandos
+### Commands
 
-Execute a partir da raiz do repositório:
+Run from the repository root:
 
 ```bash
-terraform -chdir=infra init       # baixa os providers
-terraform -chdir=infra plan       # mostra os 5 recursos que serão criados
-terraform -chdir=infra apply      # cria o cluster e os recursos (cerca de 2 minutos)
-terraform -chdir=infra output     # contexto do kubectl, namespace, URL da API
-terraform -chdir=infra destroy    # remove o cluster e todos os recursos
+terraform -chdir=infra init       # downloads the providers
+terraform -chdir=infra plan       # shows the 5 resources that will be created
+terraform -chdir=infra apply      # creates the cluster and resources (about 2 minutes)
+terraform -chdir=infra output     # kubectl context, namespace, API URL
+terraform -chdir=infra destroy    # removes the cluster and all resources
 ```
 
-Após o `apply`, o contexto `kind-garagehub` é adicionado ao `~/.kube/config` e passa a ser o contexto atual do `kubectl`:
+After `apply`, the `kind-garagehub` context is added to `~/.kube/config` and becomes the current `kubectl` context:
 
 ```bash
-kubectl get nodes                                    # 2 nós Ready
-kubectl top nodes                                    # metrics-server em funcionamento
+kubectl get nodes                                    # 2 nodes Ready
+kubectl top nodes                                    # metrics-server working
 kubectl get storageclass garagehub-db
 kubectl -n garagehub get configmap garagehub-db-init
 ```
 
-O state do Terraform (`terraform.tfstate`) é mantido localmente e é ignorado pelo Git. Quando os scripts SQL forem alterados, execute `terraform -chdir=infra apply` novamente para atualizar o ConfigMap.
+The Terraform state (`terraform.tfstate`) is kept locally and is ignored by Git. When the SQL scripts change, run `terraform -chdir=infra apply` again to update the ConfigMap.
 
-> **Versão do Kubernetes:** o provider `tehcyx/kind` 0.11 utiliza internamente a biblioteca do kind v0.31.0, que não inicializa nós com Kubernetes 1.37. Por isso, a variável `node_image` utiliza a imagem oficial dessa versão do kind (Kubernetes v1.35.0).
+> **Kubernetes version:** the `tehcyx/kind` 0.11 provider internally uses the kind v0.31.0 library, which does not start nodes with Kubernetes 1.37. That's why the `node_image` variable uses the official image for that kind version (Kubernetes v1.35.0).
 
 ## 🚢 Kubernetes
 
-Os manifestos ficam em `k8s/` e são aplicados com **kustomize**, embutido no `kubectl`:
+The manifests are in `k8s/` and are applied with **kustomize**, built into `kubectl`:
 
 ```bash
 kubectl apply -k k8s/
 ```
 
-### Manifestos
+### Manifests
 
-| Arquivo | Recurso | Responsabilidade |
+| File | Resource | Responsibility |
 | --- | --- | --- |
-| `kustomization.yaml` | — | Ponto de entrada: namespace, lista de recursos, geração do Secret e tag da imagem |
-| `configmap.yaml` | ConfigMap `garagehub-config` | Configurações não sensíveis: ambiente, emissor e audiência do JWT, host, porta e nome do banco, servidor SMTP |
-| `secrets.env.example` | Secret `garagehub-secrets` | Modelo do `secrets.env` (não versionado), convertido em Secret pelo `secretGenerator` |
-| `postgres-statefulset.yaml` | StatefulSet `garagehub-db` | PostgreSQL 18 com volume persistente de 1 Gi e scripts de inicialização |
-| `postgres-service.yaml` | Service `garagehub-db` (headless) | DNS estável do banco, acessível apenas dentro do cluster |
-| `api-deployment.yaml` | Deployment `garagehub-api` | Pods da API, com probes, requests e limits |
-| `api-service.yaml` | Service `garagehub-api` (NodePort 30080) | Exposição da API fora do cluster |
-| `api-hpa.yaml` | HorizontalPodAutoscaler `garagehub-api` | Escalonamento automático da API de 1 a 5 réplicas |
-| `mailpit-deployment.yaml` | Deployment `garagehub-mailpit` | Servidor SMTP de testes que captura as notificações por e-mail (mensagens em memória) |
-| `mailpit-service.yaml` | Service `garagehub-mailpit` (ClusterIP) | SMTP (1025) para a API e interface web (8025), acessível via `kubectl port-forward` |
+| `kustomization.yaml` | — | Entry point: namespace, resource list, Secret generation and image tag |
+| `configmap.yaml` | ConfigMap `garagehub-config` | Non-sensitive settings: environment, JWT issuer and audience, database host, port and name, SMTP server |
+| `secrets.env.example` | Secret `garagehub-secrets` | Template for `secrets.env` (not committed), converted into a Secret by `secretGenerator` |
+| `postgres-statefulset.yaml` | StatefulSet `garagehub-db` | PostgreSQL 18 with a 1 Gi persistent volume and initialization scripts |
+| `postgres-service.yaml` | Service `garagehub-db` (headless) | Stable DNS for the database, reachable only inside the cluster |
+| `api-deployment.yaml` | Deployment `garagehub-api` | API pods, with probes, requests and limits |
+| `api-service.yaml` | Service `garagehub-api` (NodePort 30080) | Exposes the API outside the cluster |
+| `api-hpa.yaml` | HorizontalPodAutoscaler `garagehub-api` | Autoscaling of the API from 1 to 5 replicas |
+| `mailpit-deployment.yaml` | Deployment `garagehub-mailpit` | Test SMTP server that captures the email notifications (messages in memory) |
+| `mailpit-service.yaml` | Service `garagehub-mailpit` (ClusterIP) | SMTP (1025) for the API and web interface (8025), accessible via `kubectl port-forward` |
 
-Os manifestos dependem dos recursos criados pelo Terraform: namespace `garagehub`, StorageClass `garagehub-db` e ConfigMap `garagehub-db-init`.
+The manifests depend on the resources created by Terraform: the `garagehub` namespace, the `garagehub-db` StorageClass and the `garagehub-db-init` ConfigMap.
 
-O nome do Secret gerado recebe um sufixo de hash (por exemplo, `garagehub-secrets-78cm6g72hc`). Quando os valores mudam, o nome muda e os pods são recriados automaticamente com a nova configuração.
+The generated Secret's name gets a hash suffix (for example, `garagehub-secrets-78cm6g72hc`). When the values change, the name changes and the pods are automatically recreated with the new configuration.
 
-### Configuração da API no cluster
+### API configuration in the cluster
 
-| Item | Configuração |
+| Item | Configuration |
 | --- | --- |
-| Recursos | Requests de 100m de CPU e 256Mi de memória. Limits de 500m de CPU e 512Mi de memória |
-| Readiness probe | `GET /health/ready`: verifica o acesso ao banco. Enquanto falha, o pod não recebe tráfego |
-| Liveness probe | `GET /health/live`: não consulta o banco, para que uma indisponibilidade do PostgreSQL não provoque reinícios em cascata |
-| Timeout das probes | 3 segundos, para que respostas mais lentas durante picos de CPU não tirem pods do Service |
-| Atualização | Rolling update com `maxUnavailable: 0`: o novo pod fica pronto antes de o antigo ser removido |
-| Segurança | `runAsNonRoot` e `allowPrivilegeEscalation: false` |
-| Réplicas | Não definidas no Deployment, pois são controladas pelo HPA |
+| Resources | Requests of 100m CPU and 256Mi memory. Limits of 500m CPU and 512Mi memory |
+| Readiness probe | `GET /health/ready`: checks database access. While it fails, the pod receives no traffic |
+| Liveness probe | `GET /health/live`: does not query the database, so that a PostgreSQL outage doesn't cause cascading restarts |
+| Probe timeout | 3 seconds, so that slower responses during CPU spikes don't remove pods from the Service |
+| Updates | Rolling update with `maxUnavailable: 0`: the new pod is ready before the old one is removed |
+| Security | `runAsNonRoot` and `allowPrivilegeEscalation: false` |
+| Replicas | Not set in the Deployment, since they are controlled by the HPA |
 
-### Deploy local
+### Local deployment
 
-Pré-requisito: cluster provisionado com `terraform -chdir=infra apply`.
+Prerequisite: cluster provisioned with `terraform -chdir=infra apply`.
 
-**1. Criar o arquivo de secrets** a partir do modelo e definir valores próprios:
+**1. Create the secrets file** from the template and set your own values:
 
 ```bash
 cp k8s/secrets.env.example k8s/secrets.env
 ```
 
-Para gerar valores aleatórios:
+To generate random values:
 
 ```bash
 openssl rand -hex 24   # POSTGRES_PASSWORD
-openssl rand -hex 32   # JWT_KEY (mínimo de 32 caracteres)
+openssl rand -hex 32   # JWT_KEY (minimum of 32 characters)
 ```
 
-**2. Executar o deploy:**
+**2. Run the deployment:**
 
 ```bash
 bash scripts/deploy-local.sh
 ```
 
-O script verifica os pré-requisitos, constrói a imagem `garagehub-api:local`, carrega a imagem nos nós do kind, aplica os manifestos com `kubectl apply -k k8s/` e aguarda o PostgreSQL, o Mailpit e a API ficarem prontos. Em um novo deploy, os pods da API são reiniciados para utilizar a imagem atualizada.
+The script checks the prerequisites, builds the `garagehub-api:local` image, loads the image into the kind nodes, applies the manifests with `kubectl apply -k k8s/` and waits for PostgreSQL, Mailpit and the API to be ready. On a new deployment, the API pods are restarted to use the updated image.
 
-**3. Verificar a aplicação:**
+**3. Check the application:**
 
 ```bash
 kubectl -n garagehub get pods,services,hpa
 bash scripts/smoke-test.sh
 ```
 
-O smoke test verifica os health checks, o Swagger, o bloqueio de requisições sem token, o login e dois endpoints protegidos.
+The smoke test checks the health checks, Swagger, the rejection of requests without a token, login and two protected endpoints.
 
-A API fica disponível em `http://localhost:30080/swagger`, com o mesmo usuário administrador do ambiente Docker Compose.
+The API is available at `http://localhost:30080/swagger`, with the same administrator user as the Docker Compose environment.
 
-### Comandos úteis
+### Useful commands
 
 ```bash
-kubectl -n garagehub logs -l app.kubernetes.io/name=garagehub-api -f    # logs da API
-kubectl -n garagehub top pods                                            # consumo de CPU e memória
-kubectl -n garagehub rollout restart deployment/garagehub-api            # reinicia a API
+kubectl -n garagehub logs -l app.kubernetes.io/name=garagehub-api -f    # API logs
+kubectl -n garagehub top pods                                            # CPU and memory usage
+kubectl -n garagehub rollout restart deployment/garagehub-api            # restarts the API
 kubectl -n garagehub exec -it garagehub-db-0 -- psql -U postgres -d garagehub
-kubectl -n garagehub port-forward svc/garagehub-mailpit 8025:8025        # interface do Mailpit
+kubectl -n garagehub port-forward svc/garagehub-mailpit 8025:8025        # Mailpit interface
 ```
 
-### Resiliência
+### Resilience
 
-Comportamentos verificados no cluster local:
+Behaviors verified in the local cluster:
 
-- **Persistência:** ao remover o pod do PostgreSQL, o StatefulSet o recria com o mesmo volume e os dados permanecem disponíveis.
-- **Banco indisponível:** a readiness probe retira a API do Service sem reiniciá-la, e a API volta a receber tráfego automaticamente quando o banco retorna.
+- **Persistence:** when the PostgreSQL pod is deleted, the StatefulSet recreates it with the same volume and the data remains available.
+- **Database unavailable:** the readiness probe removes the API from the Service without restarting it, and the API automatically receives traffic again when the database comes back.
 
-## 📈 Escalabilidade automática (HPA)
+## 📈 Autoscaling (HPA)
 
-O HorizontalPodAutoscaler ajusta o número de réplicas da API de acordo com o uso de CPU e memória, medido pelo metrics-server.
+The HorizontalPodAutoscaler adjusts the number of API replicas based on CPU and memory usage, measured by the metrics-server.
 
-| Parâmetro | Valor |
+| Parameter | Value |
 | --- | --- |
-| Réplicas | Mínimo 1, máximo 5 |
-| Meta de CPU | 60% do request (100m) |
-| Meta de memória | 80% do request (256Mi) |
-| Aumento | Imediato, podendo dobrar o número de réplicas a cada 15 segundos |
-| Redução | Após 60 segundos abaixo das metas, uma réplica a cada 30 segundos |
+| Replicas | Minimum 1, maximum 5 |
+| CPU target | 60% of the request (100m) |
+| Memory target | 80% of the request (256Mi) |
+| Scale up | Immediate, able to double the number of replicas every 15 seconds |
+| Scale down | After 60 seconds below the targets, one replica every 30 seconds |
 
-A janela de estabilização da redução foi diminuída do padrão do Kubernetes (300 segundos) para 60 segundos, para facilitar a demonstração.
+The scale-down stabilization window was reduced from the Kubernetes default (300 seconds) to 60 seconds to make the demo easier.
 
-### Demonstração
+### Demo
 
 ```bash
 bash scripts/load-test.sh
 ```
 
-O script cria um pod temporário no cluster que faz requisições paralelas para `POST /api/Auth/login`. O login valida a senha com BCrypt, uma operação intensiva em CPU, o que eleva rapidamente o uso de CPU dos pods. A cada 15 segundos, o script exibe o estado do HPA e o consumo dos pods e, ao final, os eventos de escalonamento.
+The script creates a temporary pod in the cluster that makes parallel requests to `POST /api/Auth/login`. Login validates the password with BCrypt, a CPU-intensive operation, which quickly raises the pods' CPU usage. Every 15 seconds, the script shows the HPA state and the pods' resource usage and, at the end, the scaling events.
 
-| Variável | Padrão | Descrição |
+| Variable | Default | Description |
 | --- | --- | --- |
-| `DURATION` | `180` | Duração da carga, em segundos |
-| `WORKERS` | `10` | Requisições simultâneas |
-| `SCALE_DOWN_WAIT` | `240` | Tempo acompanhando a redução após a carga (0 para não acompanhar) |
-| `INTERVAL` | `15` | Intervalo entre as leituras, em segundos |
+| `DURATION` | `180` | Load duration, in seconds |
+| `WORKERS` | `10` | Concurrent requests |
+| `SCALE_DOWN_WAIT` | `240` | Time spent watching the scale-down after the load (0 to skip) |
+| `INTERVAL` | `15` | Interval between readings, in seconds |
 
-Exemplo: `DURATION=300 WORKERS=20 bash scripts/load-test.sh`. Para acompanhar em outro terminal: `kubectl -n garagehub get hpa -w`.
+Example: `DURATION=300 WORKERS=20 bash scripts/load-test.sh`. To watch in another terminal: `kubectl -n garagehub get hpa -w`.
 
-### Resultado obtido
+### Results
 
-Execução no cluster local com os parâmetros padrão:
+Run on the local cluster with the default parameters:
 
-| Momento | CPU (meta 60%) | Memória (meta 80%) | Réplicas |
+| Moment | CPU (target 60%) | Memory (target 80%) | Replicas |
 | --- | --- | --- | --- |
-| Antes da carga | 2% | 20% | 1 |
-| 30 s de carga | 460% | 21% | 1 → 2 |
-| 45 a 75 s de carga | 499% → 86% | 15% | 4 → 5 |
-| Fim da carga (180 s) | 365% | 21% | 5 |
-| 90 s após a carga | 4% | 21% | 4 |
-| 180 s após a carga | 3% | 24% | 1 |
+| Before the load | 2% | 20% | 1 |
+| 30 s into the load | 460% | 21% | 1 → 2 |
+| 45 to 75 s into the load | 499% → 86% | 15% | 4 → 5 |
+| End of the load (180 s) | 365% | 21% | 5 |
+| 90 s after the load | 4% | 21% | 4 |
+| 180 s after the load | 3% | 24% | 1 |
 
-Eventos registrados pelo HPA:
+Events recorded by the HPA:
 
 ```text
 New size: 2; reason: cpu resource utilization (percentage of request) above target
@@ -1658,199 +1658,199 @@ New size: 2; reason: All metrics below target
 New size: 1; reason: All metrics below target
 ```
 
-Durante a carga, nenhum pod foi reiniciado e as probes não falharam.
+During the load, no pod was restarted and the probes did not fail.
 
-Nesta aplicação, o consumo de memória permanece estável sob carga (entre 15% e 24% do request), portanto o gatilho observado é a CPU. A meta de memória protege contra cenários de crescimento de memória. A API utiliza o GC de workstation (`DOTNET_gcServer=0`), que retém menos memória por pod e permite que as réplicas sejam reduzidas após a carga.
+In this application, memory usage stays stable under load (between 15% and 24% of the request), so the observed trigger is CPU. The memory target protects against memory growth scenarios. The API uses the workstation GC (`DOTNET_gcServer=0`), which retains less memory per pod and allows the replicas to be scaled down after the load.
 
-## 🧪 Testes e cobertura
+## 🧪 Tests and coverage
 
-O GarageHub possui uma estratégia de testes automatizados que combina **testes unitários e testes de integração**, permitindo validar tanto regras isoladas quanto os principais fluxos executados pela aplicação completa.
+GarageHub has an automated testing strategy that combines **unit tests and integration tests**, validating both isolated rules and the main flows executed by the complete application.
 
-Os testes foram desenvolvidos utilizando **xUnit**, **Moq** e **FluentAssertions**.
+The tests were written using **xUnit**, **Moq** and **FluentAssertions**.
 
-### Testes unitários
+### Unit tests
 
-Os testes unitários concentram-se principalmente nas regras de domínio e nos serviços da camada Application.
+The unit tests focus mainly on the domain rules and the Application layer services.
 
-Eles validam comportamentos como:
+They validate behaviors such as:
 
-- Criação e atualização das entidades;
-- Validações de domínio;
-- Transições de status;
-- Aprovação e rejeição de orçamentos;
-- Aplicação de descontos;
-- Manipulação dos itens do orçamento;
-- Controle de estoque;
-- Execução e finalização de serviços;
-- Comportamento das Ordens de Serviço;
-- Abertura direta da Ordem de Serviço;
-- Notificação por e-mail na alteração de status da OS, inclusive quando o envio falha (a OS é atualizada e o erro registrado em log);
-- Timeout do envio SMTP quando o servidor não responde;
-- Confirmação e reversão das transações da Unit of Work;
-- Casos de uso da camada Application;
-- Tratamento de cenários inválidos e exceções esperadas.
+- Creating and updating entities;
+- Domain validations;
+- Status transitions;
+- Quote approval and rejection;
+- Applying discounts;
+- Handling quote items;
+- Inventory control;
+- Executing and completing services;
+- Service Order behavior;
+- Direct Service Order opening;
+- Email notification when the SO status changes, including when sending fails (the SO is updated and the error is logged);
+- SMTP sending timeout when the server doesn't respond;
+- Unit of Work transaction commit and rollback;
+- Application layer use cases;
+- Handling of invalid scenarios and expected exceptions.
 
-As dependências externas dos Application Services são isoladas utilizando mocks, permitindo validar o comportamento de cada caso de uso sem depender do banco de dados.
+The external dependencies of the Application Services are isolated using mocks, allowing each use case's behavior to be validated without depending on the database.
 
-### Testes de integração
+### Integration tests
 
-Além dos testes unitários, foram implementados testes de integração para validar a comunicação entre diferentes componentes da aplicação.
+In addition to the unit tests, integration tests were implemented to validate the communication between different application components.
 
-Esses testes inicializam a API utilizando `Microsoft.AspNetCore.Mvc.Testing` e executam requisições HTTP reais contra a aplicação de teste.
+These tests start the API using `Microsoft.AspNetCore.Mvc.Testing` and make real HTTP requests against the test application.
 
-Entre os fluxos cobertos estão:
+The covered flows include:
 
-- Autenticação administrativa;
-- Validação do acesso a endpoints protegidos;
-- Cadastro e consulta de clientes;
-- Cadastro e consulta de veículos;
-- Gestão de itens de estoque;
-- Criação e consulta de orçamentos;
-- Aprovação de orçamento;
-- Geração automática da Ordem de Serviço;
-- Envio da notificação ao alterar o status de um serviço da OS (com o envio SMTP substituído por um fake em memória);
-- Health checks de liveness e readiness;
-- Integração entre API, Application, Domain, Infrastructure e PostgreSQL.
+- Administrative authentication;
+- Validation of access to protected endpoints;
+- Registering and looking up customers;
+- Registering and looking up vehicles;
+- Managing inventory items;
+- Creating and looking up quotes;
+- Quote approval;
+- Automatic generation of the Service Order;
+- Sending the notification when an SO service's status changes (with SMTP sending replaced by an in-memory fake);
+- Liveness and readiness health checks;
+- Integration between API, Application, Domain, Infrastructure and PostgreSQL.
 
-Dessa forma, os testes de integração complementam os testes unitários verificando se os componentes funcionam corretamente quando utilizados em conjunto.
+This way, the integration tests complement the unit tests by checking that the components work correctly together.
 
-### Executando os testes
+### Running the tests
 
-Para executar toda a suíte:
+To run the whole suite:
 
 ```bash
 dotnet test tests/Tests/Tests.csproj
 ```
 
-Para executar somente os testes de integração:
+To run only the integration tests:
 
 ```bash
 dotnet test tests/Tests/Tests.csproj --filter FullyQualifiedName~Integration /p:Threshold=0
 ```
 
-O parâmetro `Threshold=0` no segundo comando permite executar isoladamente os testes de integração sem aplicar sobre esse subconjunto a regra global de cobertura mínima.
+The `Threshold=0` parameter in the second command lets the integration tests run on their own without applying the global minimum coverage rule to that subset.
 
-### Cobertura
+### Coverage
 
-A cobertura de código é coletada utilizando **Coverlet**.
+Code coverage is collected using **Coverlet**.
 
-O projeto estabelece um limite mínimo de:
-
-```text
-80% de cobertura de linhas nos domínios críticos
-```
-
-A configuração concentra a medição principalmente no **Domain** e nos **Application Services**, evitando que classes essencialmente estruturais, como DTOs, interfaces, enums e detalhes de infraestrutura, distorçam a métrica utilizada para avaliar as regras críticas do sistema.
-
-Na análise final integrada ao SonarQube Cloud, o projeto apresentou:
+The project sets a minimum threshold of:
 
 ```text
-Coverage: 96,7%
+80% line coverage in the critical domains
 ```
 
-O resultado supera o requisito mínimo de 80% definido para o projeto.
+The configuration focuses the measurement mainly on the **Domain** and the **Application Services**, preventing essentially structural classes, such as DTOs, interfaces, enums and infrastructure details, from distorting the metric used to evaluate the system's critical rules.
 
-## 🔍 Qualidade de código e SonarQube
+In the final analysis integrated with SonarQube Cloud, the project showed:
 
-O GarageHub utiliza **SonarQube Cloud** para análise estática e acompanhamento contínuo da qualidade do código.
+```text
+Coverage: 96.7%
+```
 
-A análise está integrada ao repositório e é executada através do pipeline do GitHub Actions.
+The result exceeds the 80% minimum requirement set for the project.
 
-### Aspectos analisados
+## 🔍 Code quality and SonarQube
 
-O SonarQube é utilizado para acompanhar aspectos como:
+GarageHub uses **SonarQube Cloud** for static analysis and continuous tracking of code quality.
 
-- Segurança;
-- Confiabilidade;
-- Manutenibilidade;
-- Vulnerabilidades;
+The analysis is integrated with the repository and runs through the GitHub Actions pipeline.
+
+### Analyzed aspects
+
+SonarQube is used to track aspects such as:
+
+- Security;
+- Reliability;
+- Maintainability;
+- Vulnerabilities;
 - Code Smells;
 - Security Hotspots;
-- Duplicação de código;
-- Cobertura dos testes.
+- Code duplication;
+- Test coverage.
 
-Durante o desenvolvimento, os apontamentos identificados foram analisados individualmente e diversas melhorias foram realizadas no código.
+During development, the identified findings were analyzed individually and several improvements were made to the code.
 
-### Melhorias realizadas
+### Improvements made
 
-Entre os tipos de melhoria realizados a partir dos apontamentos da análise estão:
+The types of improvements made based on the analysis findings include:
 
-- Execução do container com usuário não privilegiado;
-- Melhor utilização de operações assíncronas;
-- Propagação de `CancellationToken` quando aplicável;
-- Redução de duplicação de código;
-- Simplificação de estruturas utilizando LINQ;
-- Melhor tratamento de nulabilidade;
-- Refatoração de propriedades que lançavam exceções;
-- Revisão de complexidade e quantidade de parâmetros;
-- Melhorias gerais de legibilidade e manutenibilidade.
+- Running the container with an unprivileged user;
+- Better use of asynchronous operations;
+- Propagating `CancellationToken` where applicable;
+- Reducing code duplication;
+- Simplifying structures using LINQ;
+- Better nullability handling;
+- Refactoring properties that threw exceptions;
+- Reviewing complexity and number of parameters;
+- General readability and maintainability improvements.
 
-Também foram analisados apontamentos relacionados aos arquivos SQL. Regras incompatíveis com o PostgreSQL ou direcionadas especificamente a outros dialetos foram avaliadas considerando a tecnologia efetivamente utilizada pelo projeto.
+Findings related to the SQL files were also analyzed. Rules incompatible with PostgreSQL or aimed specifically at other dialects were evaluated considering the technology actually used by the project.
 
 ### Accepted Issues
 
-Alguns apontamentos de segurança relacionados a credenciais de desenvolvimento foram mantidos como **Accepted Issues**.
+Some security findings related to development credentials were kept as **Accepted Issues**.
 
-Esses casos envolvem exclusivamente dados utilizados no ambiente acadêmico e local, sem acesso a sistemas, usuários ou informações reais.
+These cases involve only data used in the academic and local environment, with no access to real systems, users or information.
 
-A aceitação desses itens foi uma decisão consciente para o contexto deste MVP. Em um ambiente produtivo, credenciais, hashes, chaves JWT e outros secrets não deveriam permanecer diretamente em arquivos versionados.
+Accepting these items was a conscious decision for the context of this MVP. In a production environment, credentials, hashes, JWT keys and other secrets should not remain directly in committed files.
 
-### Resultado da análise
+### Analysis results
 
-Após as correções e análises realizadas, o projeto obteve:
+After the fixes and analyses, the project achieved:
 
-| Métrica | Resultado |
+| Metric | Result |
 | --- | --- |
 | Quality Gate | **Passed** |
 | Security | **A** |
 | Reliability | **A** |
 | Maintainability | **A** |
-| Security Issues abertas | **0** |
+| Open Security Issues | **0** |
 | Security Hotspots | **0** |
-| Coverage | **96,7%** |
-| Duplications | **1,3%** |
+| Coverage | **96.7%** |
+| Duplications | **1.3%** |
 
-O **Quality Gate aprovado** indica que os critérios de qualidade configurados para o projeto foram atendidos após a análise do código.
+The **passed Quality Gate** indicates that the quality criteria configured for the project were met after the code analysis.
 
-## 🔄 CI/CD com GitHub Actions
+## 🔄 CI/CD with GitHub Actions
 
-O projeto possui um único workflow:
+The project has a single workflow:
 
-| Workflow | Arquivo | Gatilhos | Responsabilidade |
+| Workflow | File | Triggers | Responsibility |
 | --- | --- | --- | --- |
-| CI/CD | `.github/workflows/ci-cd.yml` | Push na `main`, pull requests e execução manual | Build, testes com cobertura, análise no SonarQube Cloud, imagem Docker e deploy em Kubernetes |
+| CI/CD | `.github/workflows/ci-cd.yml` | Push to `main`, pull requests and manual runs | Build, tests with coverage, SonarQube Cloud analysis, Docker image and deployment to Kubernetes |
 
-A análise do SonarQube aproveita o build e a execução de testes do job `build-test`, então o projeto é compilado e testado uma única vez por commit.
+The SonarQube analysis reuses the build and test run of the `build-test` job, so the project is compiled and tested only once per commit.
 
-### Estratégia de deploy
+### Deployment strategy
 
-O cluster Kubernetes do projeto é local (kind no WSL) e não pode ser acessado pelos runners do GitHub Actions, que executam na nuvem. Para que o deploy seja de fato executado e verificável a cada alteração, o pipeline cria um **cluster efêmero no próprio runner** utilizando o mesmo Terraform de `infra/`, aplica os mesmos manifestos de `k8s/` com a imagem recém-publicada, verifica a aplicação e remove o cluster ao final.
+The project's Kubernetes cluster is local (kind on WSL) and cannot be reached by the GitHub Actions runners, which run in the cloud. So that the deployment is actually performed and verifiable on every change, the pipeline creates an **ephemeral cluster on the runner itself** using the same Terraform from `infra/`, applies the same manifests from `k8s/` with the newly published image, checks the application and removes the cluster at the end.
 
-Dessa forma, cada push na `main` comprova que a infraestrutura, os manifestos e a imagem publicada funcionam em conjunto, sem custo e sem expor o ambiente local. Localmente, o mesmo deploy é realizado por `scripts/deploy-local.sh`.
+This way, every push to `main` proves that the infrastructure, the manifests and the published image work together, at no cost and without exposing the local environment. Locally, the same deployment is performed by `scripts/deploy-local.sh`.
 
-### Fluxo do pipeline
+### Pipeline flow
 
 ```mermaid
 flowchart LR
     pr["Pull request"] --> bt
-    push["Push na main<br/>ou execução manual"] --> bt
+    push["Push to main<br/>or manual run"] --> bt
 
-    bt["build-test<br/>PostgreSQL 18 · schema e seed<br/>restore · build · testes<br/>análise SonarQube (opcional)"]
-    bt --> img["image<br/>docker build com cache"]
+    bt["build-test<br/>PostgreSQL 18 · schema and seed<br/>restore · build · tests<br/>SonarQube analysis (optional)"]
+    bt --> img["image<br/>docker build with cache"]
 
-    img -- "pull request:<br/>apenas valida o Dockerfile" --> fim(["fim"])
-    img -- "main" --> ghcr[("GHCR<br/>garagehub-api<br/>tags sha-xxxxxxx e latest")]
+    img -- "pull request:<br/>only validates the Dockerfile" --> fim(["end"])
+    img -- "main" --> ghcr[("GHCR<br/>garagehub-api<br/>tags sha-xxxxxxx and latest")]
 
     ghcr --> dep
 
-    subgraph dep["deploy (runner do GitHub Actions)"]
+    subgraph dep["deploy (GitHub Actions runner)"]
         direction TB
-        tf["terraform apply<br/>cluster kind + metrics-server + infra do banco"]
-        load["docker pull da imagem publicada<br/>kind load"]
-        secrets["k8s/secrets.env gerado<br/>a partir dos GitHub Secrets"]
-        apply["kubectl apply -k k8s/<br/>aguarda rollout do banco, do Mailpit e da API"]
+        tf["terraform apply<br/>kind cluster + metrics-server + database infra"]
+        load["docker pull of the published image<br/>kind load"]
+        secrets["k8s/secrets.env generated<br/>from the GitHub Secrets"]
+        apply["kubectl apply -k k8s/<br/>waits for the database, Mailpit and API rollouts"]
         smoke["smoke test"]
-        hpa["demonstração do HPA"]
+        hpa["HPA demo"]
         destroy["terraform destroy"]
         tf --> load --> secrets --> apply --> smoke --> hpa --> destroy
     end
@@ -1858,78 +1858,78 @@ flowchart LR
 
 ### Jobs
 
-| Job | Executa em | Etapas |
+| Job | Runs on | Steps |
 | --- | --- | --- |
-| `build-test` | Todos os eventos | PostgreSQL 18 como serviço, execução do schema e do seed, restore, build, testes unitários e de integração (com cobertura mínima de 80%) e envio da análise ao SonarQube Cloud |
-| `image` | Todos os eventos | Build da imagem com cache. Em pull requests, apenas valida o Dockerfile. Na `main`, publica no GHCR com as tags `sha-<commit>` e `latest` |
-| `deploy` | Push na `main` e execução manual | `terraform apply` (cluster kind no runner), carga da imagem publicada, geração do Secret a partir dos GitHub Secrets, `kubectl apply -k`, aguardo do rollout do banco, do Mailpit e da API, smoke test, demonstração do HPA e `terraform destroy` |
+| `build-test` | All events | PostgreSQL 18 as a service, running the schema and seed, restore, build, unit and integration tests (with 80% minimum coverage) and sending the analysis to SonarQube Cloud |
+| `image` | All events | Image build with cache. On pull requests, only validates the Dockerfile. On `main`, publishes to GHCR with the `sha-<commit>` and `latest` tags |
+| `deploy` | Push to `main` and manual runs | `terraform apply` (kind cluster on the runner), loading the published image, generating the Secret from the GitHub Secrets, `kubectl apply -k`, waiting for the database, Mailpit and API rollouts, smoke test, HPA demo and `terraform destroy` |
 
-A etapa de demonstração do HPA é informativa: como o resultado depende dos recursos do runner, ela não reprova o pipeline. Os valores do HPA e o consumo dos pods ficam registrados no log da etapa **Demonstração do HPA** do job `deploy`.
+The HPA demo step is informational: since the result depends on the runner's resources, it does not fail the pipeline. The HPA values and the pods' resource usage are recorded in the log of the **Demonstração do HPA** (HPA demo) step of the `deploy` job.
 
-Em caso de falha, a etapa **Diagnóstico** exibe o estado dos recursos, os eventos e os logs dos pods. O cluster é sempre removido ao final, mesmo quando uma etapa anterior falha.
+On failure, the **Diagnóstico** (diagnostics) step shows the state of the resources, the events and the pod logs. The cluster is always removed at the end, even when an earlier step fails.
 
-### Configuração necessária
+### Required configuration
 
-Secrets do repositório (**Settings → Secrets and variables → Actions**):
+Repository secrets (**Settings → Secrets and variables → Actions**):
 
-| Secret | Utilização |
+| Secret | Usage |
 | --- | --- |
-| `POSTGRES_PASSWORD` | Senha do PostgreSQL no cluster efêmero |
-| `JWT_KEY` | Chave de assinatura dos tokens JWT (mínimo de 32 caracteres) |
-| `SONAR_TOKEN` | Token do SonarQube Cloud, utilizado pela análise do job `build-test`. Opcional: sem ele, a análise é ignorada |
+| `POSTGRES_PASSWORD` | PostgreSQL password in the ephemeral cluster |
+| `JWT_KEY` | Signing key for the JWT tokens (minimum of 32 characters) |
+| `SONAR_TOKEN` | SonarQube Cloud token, used by the analysis in the `build-test` job. Optional: without it, the analysis is skipped |
 
-A publicação no GHCR utiliza o `GITHUB_TOKEN` gerado automaticamente pelo GitHub Actions, sem necessidade de configurar credenciais.
+Publishing to GHCR uses the `GITHUB_TOKEN` automatically generated by GitHub Actions, with no need to configure credentials.
 
-### Imagem publicada
+### Published image
 
 ```text
 ghcr.io/beatavernaro/garagehub-api:latest
 ghcr.io/beatavernaro/garagehub-api:sha-<commit>
 ```
 
-A tag `sha-<commit>` identifica exatamente o código que gerou a imagem e é a utilizada pelo deploy.
+The `sha-<commit>` tag identifies exactly the code that produced the image and is the one used by the deployment.
 
-### Banco de dados no CI
+### Database in CI
 
-Como os testes de integração dependem do PostgreSQL, o workflow inicializa uma instância isolada do banco durante sua execução e executam os scripts `01-schema.sql` e `02-seed.sql` antes dos testes.
+Since the integration tests depend on PostgreSQL, the workflow starts an isolated database instance during its run and runs the `01-schema.sql` and `02-seed.sql` scripts before the tests.
 
-Isso permite que os testes de integração sejam executados em um ambiente novo e reproduzível, sem depender do banco de dados utilizado durante o desenvolvimento local.
+This allows the integration tests to run in a fresh, reproducible environment, without depending on the database used during local development.
 
-### Análise do SonarQube
+### SonarQube analysis
 
-A análise faz parte do job `build-test` e reutiliza o mesmo build e a mesma execução dos testes, com a cobertura gerada pelo coverlet:
+The analysis is part of the `build-test` job and reuses the same build and test run, with the coverage generated by coverlet:
 
 ```text
-Checkout do código (histórico completo) → Configuração do .NET → Inicialização do PostgreSQL
-→ Criação do schema e execução do seed → Configuração do Java → Início da análise SonarQube
-→ Restore → Build → Testes unitários e de integração com cobertura → Envio da análise ao SonarQube Cloud
+Code checkout (full history) → .NET setup → PostgreSQL startup
+→ Schema creation and seed → Java setup → SonarQube analysis start
+→ Restore → Build → Unit and integration tests with coverage → Sending the analysis to SonarQube Cloud
 ```
 
-As etapas do SonarQube são **opcionais** e não interrompem o pipeline:
+The SonarQube steps are **optional** and do not interrupt the pipeline:
 
-- utilizam `continue-on-error`, então uma falha na análise não reprova o job nem impede a publicação da imagem e o deploy;
-- têm limite de tempo (5 minutos para iniciar e 10 para enviar a análise), para que uma lentidão do serviço não trave o pipeline;
-- são ignoradas quando o secret `SONAR_TOKEN` não está configurado;
-- quando a análise não é concluída, a etapa **SonarQube - aviso** registra um alerta no resumo da execução.
+- they use `continue-on-error`, so a failure in the analysis does not fail the job or prevent the image from being published and deployed;
+- they have a time limit (5 minutes to start and 10 to send the analysis), so that a slow service doesn't stall the pipeline;
+- they are skipped when the `SONAR_TOKEN` secret is not configured;
+- when the analysis does not complete, the **SonarQube - aviso** (warning) step records an alert in the run summary.
 
-O build e os testes continuam obrigatórios: se falharem, o pipeline é interrompido normalmente.
+The build and tests remain mandatory: if they fail, the pipeline stops as usual.
 
-## 🩺 Solução de problemas
+## 🩺 Troubleshooting
 
-| Sintoma | Causa provável | Solução |
+| Symptom | Likely cause | Solution |
 | --- | --- | --- |
-| `docker` não é reconhecido no PowerShell ou no Git Bash | Docker Engine instalado dentro do WSL | Execute os comandos de infraestrutura no terminal do WSL |
-| No WSL, `Could not resolve host` ou falha ao baixar imagens | DNS do WSL indisponível | Adicione `[wsl2]` e `dnsTunneling=true` ao arquivo `%USERPROFILE%\.wslconfig` e execute `wsl --shutdown` |
-| `terraform apply` falha em `kubeadm init` | Imagem dos nós incompatível com o provider | Utilize o valor padrão da variável `node_image` (Kubernetes v1.35.0) |
-| `terraform destroy` falha com `Failed to read namespace` ou `connection refused` em `localhost` | O cluster foi removido ou será substituído e os providers ficaram sem endpoint | `terraform -chdir=infra destroy -refresh=false` |
-| O cluster consta no state, mas não responde (por exemplo, após reiniciar a máquina) | Os containers dos nós do kind não foram reiniciados | `docker start garagehub-control-plane garagehub-worker`. Se o cluster não voltar a funcionar, recrie com `destroy -refresh=false` e `apply` |
-| HPA exibe `<unknown>` nas metas | metrics-server ainda coletando as primeiras métricas | Aguarde cerca de 1 minuto e confira com `kubectl -n garagehub top pods` |
-| `localhost:30080` não responde no Windows | Encaminhamento de portas do WSL | Teste no WSL com `curl localhost:30080/health/live`. Se funcionar, acesse pelo IP do WSL (`hostname -I`) |
-| `deploy-local.sh` informa que falta `k8s/secrets.env` | Arquivo de secrets não criado | `cp k8s/secrets.env.example k8s/secrets.env` e defina valores próprios |
-| Porta 30080 ou 8080 em uso | Outro processo utilizando a porta | Altere `api_node_port` no Terraform e `nodePort` em `k8s/api-service.yaml`, ou a porta no `docker-compose.yml` |
-| Alterações nos scripts SQL não aparecem no banco | Os scripts só são executados com o volume vazio | Recrie o banco conforme abaixo |
+| `docker` is not recognized in PowerShell or Git Bash | Docker Engine installed inside WSL | Run the infrastructure commands in the WSL terminal |
+| In WSL, `Could not resolve host` or failure to pull images | WSL DNS unavailable | Add `[wsl2]` and `dnsTunneling=true` to the `%USERPROFILE%\.wslconfig` file and run `wsl --shutdown` |
+| `terraform apply` fails at `kubeadm init` | Node image incompatible with the provider | Use the default value of the `node_image` variable (Kubernetes v1.35.0) |
+| `terraform destroy` fails with `Failed to read namespace` or `connection refused` on `localhost` | The cluster was removed or will be replaced and the providers were left without an endpoint | `terraform -chdir=infra destroy -refresh=false` |
+| The cluster is in the state but doesn't respond (for example, after restarting the machine) | The kind node containers were not restarted | `docker start garagehub-control-plane garagehub-worker`. If the cluster doesn't work again, recreate it with `destroy -refresh=false` and `apply` |
+| HPA shows `<unknown>` for the targets | metrics-server still collecting the first metrics | Wait about 1 minute and check with `kubectl -n garagehub top pods` |
+| `localhost:30080` doesn't respond on Windows | WSL port forwarding | Test in WSL with `curl localhost:30080/health/live`. If it works, access it through the WSL IP (`hostname -I`) |
+| `deploy-local.sh` reports that `k8s/secrets.env` is missing | Secrets file not created | `cp k8s/secrets.env.example k8s/secrets.env` and set your own values |
+| Port 30080 or 8080 in use | Another process using the port | Change `api_node_port` in Terraform and `nodePort` in `k8s/api-service.yaml`, or the port in `docker-compose.yml` |
+| Changes to the SQL scripts don't show up in the database | The scripts only run with an empty volume | Recreate the database as shown below |
 
-### Recriar o banco de dados
+### Recreating the database
 
 Docker Compose:
 
@@ -1941,85 +1941,85 @@ docker compose up --build
 Kubernetes:
 
 ```bash
-terraform -chdir=infra apply                                 # atualiza o ConfigMap com os scripts
+terraform -chdir=infra apply                                 # updates the ConfigMap with the scripts
 kubectl -n garagehub delete statefulset garagehub-db
 kubectl -n garagehub delete pvc data-garagehub-db-0
-kubectl apply -k k8s/                                        # recria o banco com um volume novo
+kubectl apply -k k8s/                                        # recreates the database with a new volume
 kubectl -n garagehub rollout restart deployment/garagehub-api
 ```
 
-Com a política `Retain`, o volume anterior permanece com status `Released` e pode ser removido com `kubectl delete pv <nome>`. Também é possível recriar todo o ambiente com `terraform -chdir=infra destroy`, `terraform -chdir=infra apply` e `bash scripts/deploy-local.sh`.
+With the `Retain` policy, the previous volume remains with `Released` status and can be removed with `kubectl delete pv <name>`. You can also recreate the whole environment with `terraform -chdir=infra destroy`, `terraform -chdir=infra apply` and `bash scripts/deploy-local.sh`.
 
-## 📝 Decisões técnicas, premissas e limitações do MVP
+## 📝 Technical decisions, assumptions and MVP limitations
 
-O GarageHub foi desenvolvido como um MVP acadêmico. Algumas decisões foram tomadas buscando equilibrar simplicidade, clareza arquitetural e atendimento aos requisitos definidos para esta fase.
+GarageHub was developed as an academic MVP. Some decisions were made to balance simplicity, architectural clarity and meeting the requirements defined for this phase.
 
-### Monólito
+### Monolith
 
-A aplicação foi implementada como um **monólito**, conforme proposto para o MVP.
+The application was implemented as a **monolith**, as proposed for the MVP.
 
-A separação interna em Domain, Application, Infrastructure e API permite manter responsabilidades bem definidas sem introduzir a complexidade operacional de uma arquitetura distribuída.
+The internal separation into Domain, Application, Infrastructure and API keeps responsibilities well defined without introducing the operational complexity of a distributed architecture.
 
-### Dapper e SQL explícito
+### Dapper and explicit SQL
 
-O Dapper foi escolhido como mecanismo de persistência para manter controle explícito sobre as consultas executadas no PostgreSQL.
+Dapper was chosen as the persistence mechanism to keep explicit control over the queries executed against PostgreSQL.
 
-Essa decisão também permite que os repositórios permaneçam relativamente simples e que as consultas SQL possam ser analisadas diretamente.
+This decision also keeps the repositories relatively simple and allows the SQL queries to be reviewed directly.
 
-### Snapshot de informações
+### Information snapshots
 
-Itens de orçamento e informações transferidas para a Ordem de Serviço preservam dados relevantes do momento em que a operação ocorreu.
+Quote items and information carried over to the Service Order preserve the relevant data from the moment the operation took place.
 
-Essa decisão evita que alterações futuras no cadastro de um serviço ou item de estoque modifiquem retroativamente informações pertencentes a um atendimento anterior.
+This decision prevents future changes to a service or inventory item record from retroactively modifying information belonging to a previous service.
 
-### Expiração de orçamento
+### Quote expiration
 
-Os orçamentos possuem regra de expiração para evitar que propostas permaneçam indefinidamente disponíveis para aprovação.
+Quotes have an expiration rule to prevent proposals from remaining available for approval indefinitely.
 
-A expiração faz parte das regras de domínio e é verificada durante os fluxos relacionados ao orçamento.
+Expiration is part of the domain rules and is checked during the quote-related flows.
 
-### Kubernetes local com kind
+### Local Kubernetes with kind
 
-O kind executa um cluster Kubernetes completo em containers Docker, sem máquinas virtuais e sem custo. Ele funciona no WSL 2 com Docker Engine e também nos runners do GitHub Actions, o que permite usar a mesma infraestrutura localmente e no pipeline.
+kind runs a complete Kubernetes cluster in Docker containers, with no virtual machines and at no cost. It works on WSL 2 with Docker Engine and also on GitHub Actions runners, which allows the same infrastructure to be used locally and in the pipeline.
 
-### Cluster efêmero no CI/CD
+### Ephemeral cluster in CI/CD
 
-Como o cluster local não é acessível pelos runners do GitHub, o deploy automatizado acontece em um cluster criado e removido a cada execução. A alternativa de um runner self-hosted no ambiente local foi descartada, pois dependeria da máquina ligada e exporia o ambiente local à execução de workflows.
+Since the local cluster is not reachable by GitHub's runners, the automated deployment happens on a cluster created and removed on every run. The alternative of a self-hosted runner in the local environment was ruled out, since it would depend on the machine being on and would expose the local environment to running workflows.
 
-### Separação entre Terraform e manifestos
+### Separation between Terraform and manifests
 
-O Terraform provisiona a plataforma (cluster, metrics-server e infraestrutura do banco), enquanto os manifestos de `k8s/` descrevem as cargas de trabalho. Os scripts SQL são lidos pelo Terraform diretamente de `src/`, mantendo uma única fonte para o schema e o seed em todos os ambientes.
+Terraform provisions the platform (cluster, metrics-server and database infrastructure), while the manifests in `k8s/` describe the workloads. The SQL scripts are read by Terraform directly from `src/`, keeping a single source for the schema and seed across all environments.
 
-### PostgreSQL em StatefulSet
+### PostgreSQL in a StatefulSet
 
-O banco é executado em um StatefulSet com uma réplica e volume persistente, o que garante identidade estável e preservação dos dados. Alta disponibilidade e replicação do banco estão fora do escopo deste MVP; em produção, seria recomendável utilizar um serviço gerenciado ou um operador de PostgreSQL.
+The database runs in a StatefulSet with one replica and a persistent volume, which ensures a stable identity and data preservation. High availability and database replication are out of scope for this MVP; in production, it would be advisable to use a managed service or a PostgreSQL operator.
 
-### Secrets gerados a partir de arquivo não versionado
+### Secrets generated from an uncommitted file
 
-O `secretGenerator` do kustomize gera o Secret a partir de `k8s/secrets.env`, que não é versionado. Assim, o Secret é declarado junto com os demais manifestos sem que nenhuma credencial seja armazenada no repositório.
+Kustomize's `secretGenerator` generates the Secret from `k8s/secrets.env`, which is not committed. This way, the Secret is declared alongside the other manifests without any credentials being stored in the repository.
 
-### Credenciais de desenvolvimento
+### Development credentials
 
-O projeto possui credenciais destinadas exclusivamente à execução local e avaliação acadêmica.
+The project has credentials intended exclusively for local execution and academic evaluation.
 
-Essa abordagem facilita a inicialização do ambiente através do Docker sem etapas adicionais de configuração. Os valores padrão do Docker Compose podem ser substituídos pelo arquivo `.env`, enquanto os ambientes Kubernetes e CI/CD não utilizam credenciais versionadas.
+This approach makes it easy to start the environment through Docker with no additional configuration steps. The Docker Compose default values can be overridden by the `.env` file, while the Kubernetes and CI/CD environments don't use committed credentials.
 
-Em produção, essa estratégia seria substituída por gerenciamento adequado de secrets, separação de configurações por ambiente e rotação de credenciais.
+In production, this strategy would be replaced by proper secret management, per-environment configuration and credential rotation.
 
-### Escopo do MVP
+### MVP scope
 
-Por se tratar da primeira versão do sistema, o objetivo é atender aos fluxos centrais da oficina e demonstrar a aplicação dos conceitos arquiteturais, de domínio, qualidade e segurança definidos para a fase.
+Since this is the first version of the system, the goal is to cover the shop's core flows and demonstrate the application of the architectural, domain, quality and security concepts defined for the phase.
 
-Funcionalidades de uma solução comercial completa, como interfaces web/mobile, notificações externas, integrações com sistemas de pagamento, infraestrutura de produção e mecanismos avançados de observabilidade não fazem parte do escopo desta versão.
+Features of a complete commercial solution, such as web/mobile interfaces, external notifications, payment system integrations, production infrastructure and advanced observability mechanisms, are not part of the scope of this version.
 
-Na infraestrutura, também ficam fora do escopo: Ingress e TLS, alta disponibilidade do banco, state remoto do Terraform e ambientes de nuvem. O metrics-server utiliza `--kubelet-insecure-tls`, aceitável apenas no cluster local.
+On the infrastructure side, the following are also out of scope: Ingress and TLS, database high availability, remote Terraform state and cloud environments. The metrics-server uses `--kubelet-insecure-tls`, which is acceptable only in the local cluster.
 
-A arquitetura e a separação das responsabilidades foram estruturadas para permitir que novas funcionalidades sejam incorporadas conforme a evolução do sistema.
+The architecture and separation of responsibilities were structured to allow new features to be added as the system evolves.
 
-## 👩‍💻 Autora
+## 👩‍💻 Author
 
 [**Beatriz Tavernaro**](https://www.linkedin.com/in/beatriz-tavernaro)
 
-Projeto desenvolvido para o **Tech Challenge – Fases 1 e 2 da Pós Tech em Software Architecture da FIAP**.
+Project developed for the **Tech Challenge – Phases 1 and 2 of FIAP's Pós Tech in Software Architecture**.
 
-Este repositório possui finalidade acadêmica e foi desenvolvido como parte da aplicação prática dos conceitos abordados durante a fase.
+This repository is for academic purposes and was developed as part of the practical application of the concepts covered during the phase.
